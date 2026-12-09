@@ -35,3 +35,10 @@ saved in that browser only (on that device); they are never uploaded.
 ## Cover art
 
 Add an optional `"cover": "my-album/cover.jpg"` line to an album in `albums/albums.json` and the picture is printed on the tape label. Square images around 600 px work well.
+
+## Moving between songs
+- **Prev song / Next song** (the two wide keys under the button grid, or the Left and Right arrow keys) jump between songs on the tape.
+  At the end of a program Next moves on to the first song of the next program, and Prev goes back to the last song of the previous one.
+  Prev restarts the current song if it has been playing for more than 3 seconds.
+- **Prog** still jumps straight to the next program of four.
+- The tape label lists the songs (up to 8 on a plain label, 9 on a cover-art label), and the status line under the deck shows "Song 3 of 12: name".
