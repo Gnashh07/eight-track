@@ -1,0 +1,15 @@
+[
+  {
+    "title": "My Album",
+    "artist": "My Band",
+    "color": "#2c5c8f",
+    "tracks": [
+      "my-album/01 First Song.mp3",
+      "my-album/02 Second Song.mp3",
+      "my-album/03 Third Song.mp3",
+      "my-album/04 Fourth Song.mp3",
+      "my-album/05 Fifth Song.mp3"
+    ],
+    "cover": "my-album/cover.jpg"
+  }
+]

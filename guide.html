@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Guide - Eight-Track Scope Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#121416;--mut:#6c7378;--line:#e4e6e8;--phos:#0f8f6c;--f-d:'Michroma',system-ui,sans-serif;--f-b:'IBM Plex Mono',ui-monospace,monospace}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.55 var(--f-b)}
+body{padding:22px 16px 64px}
+:focus-visible{outline:2px solid var(--phos);outline-offset:2px}
+.foot{color:var(--mut);font-size:11px;line-height:1.7;margin:0}
+.back{display:inline-block;color:var(--ink);text-decoration:none;border:1px solid #cfd3d6;border-radius:999px;padding:9px 16px;font:500 12px/1 var(--f-b);margin-bottom:26px}
+.back:hover{border-color:var(--phos);color:var(--phos)}
+.gh{text-align:left}.guide{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:40px;text-align:left}
+.guide h2{font:400 13px/1.2 var(--f-d);letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px}
+.guide h3{font:500 15px/1.3 var(--f-b);margin:0 0 10px}
+.guide p{margin:0 0 12px;max-width:68ch;color:#2a2f33}
+.gh p{color:var(--mut)}
+.fig{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.6}
+.fig .t{font:9px var(--f-b);fill:#121416}.fig .m{fill:#6c7378}
+.fig .ln{fill:none;stroke:#121416;stroke-width:1.4}.fig .ac{stroke:#0f8f6c}
+.fig .bx{fill:#fff;stroke:#121416;stroke-width:1.4}.fig .bx.ac{stroke:#0f8f6c}
+.liss{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:12px 0}
+.lz{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:10.5px;color:var(--mut);line-height:1.5}
+.lz svg{width:100%;height:auto;display:block}
+.facts{margin:10px 0 0;padding-left:18px;max-width:68ch;color:#2a2f33}.facts li{margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.card .yr{color:var(--phos);font-size:11px;letter-spacing:.06em}
+.card b{display:block;font:500 14px/1.3 var(--f-b);margin:4px 0 8px}
+.card p{margin:0;font-size:12.5px;color:#2a2f33}
+.gsrc a{color:var(--mut)}
+</style>
+</head>
+<body>
+<section class="guide" id="guide" aria-label="Field guide">
+<header class="gh"><a class="back" href="index.html">&larr; Back to the deck</a><h2>Field guide</h2><p>How an oscilloscope draws music, how an eight-track holds it, and the classic scopes people still hunt for.</p></header>
+
+<div class="gblock">
+<h3>How a scope draws</h3>
+<p>Inside a cathode-ray tube a heated cathode boils off electrons. The anodes speed them up and focus them into a thin beam. Two pairs of plates steer the beam, one pair up and down (Y) and one pair left and right (X). Where it lands the phosphor glows, then slowly fades, which is why a fast-moving dot looks like a line.</p>
+<figure class="fig">
+<svg viewBox="0 0 760 280" role="img" aria-label="Side view of a cathode-ray tube with cathode, grid, anodes, deflection plates, beam and phosphor screen">
+<defs><radialGradient id="gl1"><stop offset="0" stop-color="#3dffc2" stop-opacity=".9"/><stop offset="1" stop-color="#3dffc2" stop-opacity="0"/></radialGradient></defs>
+<path class="ln" d="M40 112 L330 112 L560 38 Q600 130 560 222 L330 148 L40 148 Z"/>
+<rect class="ln" x="46" y="118" width="22" height="24" rx="3"/>
+<text class="t" x="46" y="176">Cathode</text><text class="t m" x="46" y="190">(heated)</text>
+<line class="ln" x1="88" y1="113" x2="88" y2="127"/><line class="ln" x1="88" y1="133" x2="88" y2="147"/>
+<text class="t" x="88" y="90" text-anchor="middle">Grid</text><text class="t m" x="88" y="76" text-anchor="middle">sets brightness</text>
+<rect class="ln" x="124" y="113" width="12" height="34" rx="2"/><rect class="ln" x="156" y="113" width="12" height="34" rx="2"/>
+<text class="t" x="132" y="214">Anodes</text><text class="t m" x="132" y="228">speed up and focus</text>
+<rect x="206" y="117" width="54" height="4" fill="#121416"/><rect x="206" y="139" width="54" height="4" fill="#121416"/>
+<text class="t" x="233" y="90" text-anchor="middle">Y plates</text><text class="t m" x="233" y="76" text-anchor="middle">up and down</text>
+<rect x="282" y="119" width="4" height="22" fill="#121416"/><rect x="304" y="119" width="4" height="22" fill="#121416"/>
+<text class="t" x="295" y="176" text-anchor="middle">X plates</text><text class="t m" x="295" y="190" text-anchor="middle">left and right</text>
+<path class="ac ln" stroke-width="2" d="M68 130 L296 130 L572 88"/>
+<path class="ac ln" stroke-width="1" stroke-dasharray="3 4" opacity=".55" d="M296 130 L572 172"/>
+<circle cx="572" cy="88" r="16" fill="url(#gl1)"/><circle cx="572" cy="88" r="3.4" fill="#0f8f6c"/>
+<text class="t" x="604" y="52">Phosphor</text><text class="t m" x="604" y="66">glows, then fades</text>
+<text class="t m" x="330" y="262">Dashed: where the beam would land with the opposite voltage</text>
+</svg>
+<figcaption>A simplified side view of an electrostatic tube. Real tubes add a final accelerating anode, and the X plates sit at right angles to the Y plates.</figcaption>
+</figure>
+<p>In the normal mode (Y-T) a steady sweep moves the beam across the screen, so you see a signal against time. In X-Y mode the sweep is replaced by a second signal. Feed a song's left channel to X and its right channel to Y and the dot draws one against the other.</p>
+</div>
+
+<div class="gblock">
+<h3>Lissajous figures</h3>
+<p>Two pure tones in a simple ratio draw a closed shape. Equal tones in step make a diagonal line, and a quarter of a cycle apart they make a circle. Nathaniel Bowditch studied the curves in 1815 and Jules Antoine Lissajous in 1857. Lissajous had no electronics: he bounced a beam of light off mirrors on two tuning forks.</p>
+<div class="liss" id="liss" aria-label="Six Lissajous figures"></div>
+<p class="foot">Drawn live with x = sin(a t + phase) and y = sin(b t). The first number is the left (X) tone, the second the right (Y).</p>
+</div>
+
+<div class="gblock">
+<h3>Inside an eight-track</h3>
+<figure class="fig">
+<svg viewBox="0 0 760 300" role="img" aria-label="Simplified cutaway of an eight-track cartridge with an endless loop of tape, pinch roller, capstan and a four-position head">
+<rect class="ln" x="40" y="30" width="360" height="240" rx="14"/>
+<circle cx="190" cy="150" r="68" fill="#f1f2f3" stroke="#121416" stroke-width="1.4"/>
+<circle cx="190" cy="150" r="52" fill="none" stroke="#c6cacd"/><circle cx="190" cy="150" r="38" fill="none" stroke="#c6cacd"/>
+<circle cx="190" cy="150" r="16" fill="#fff" stroke="#121416" stroke-width="1.4"/>
+<text class="t m" x="190" y="153" text-anchor="middle">hub</text>
+<path class="ln ac" stroke-width="2.4" d="M190 134 C190 96 240 62 310 62 C352 62 372 86 372 120 L372 170"/>
+<path class="ln ac" stroke-width="2.4" d="M372 170 L372 206 C372 236 340 246 290 246 C230 246 150 236 134 190 C126 172 124 160 124 150"/>
+<circle cx="354" cy="150" r="11" fill="#e9eaec" stroke="#121416" stroke-width="1.4"/>
+<circle cx="391" cy="150" r="11" fill="#e9eaec" stroke="#121416" stroke-width="1.4"/><circle cx="391" cy="150" r="3" fill="#121416"/>
+<text class="t" x="338" y="146" text-anchor="end">pinch roller</text>
+<text class="t" x="414" y="146">capstan</text><text class="t m" x="414" y="160">pulls the tape</text>
+<rect x="238" y="66" width="14" height="8" fill="#c9a227" transform="rotate(-14 245 70)"/>
+<text class="t" x="245" y="54" text-anchor="middle">foil splice</text>
+<rect x="382" y="196" width="26" height="40" rx="3" fill="#fff" stroke="#121416" stroke-width="1.4"/>
+<rect x="382" y="209" width="26" height="14" fill="#0f8f6c" opacity=".35"/>
+<line x1="382" y1="203" x2="408" y2="203" stroke="#121416"/><line x1="382" y1="216" x2="408" y2="216" stroke="#121416"/><line x1="382" y1="229" x2="408" y2="229" stroke="#121416"/>
+<text class="t" x="450" y="206">head</text><text class="t m" x="450" y="220">four stereo positions</text>
+<path class="ln" d="M426 198 L426 234 M426 198 l-4 7 M426 198 l4 7 M426 234 l-4 -7 M426 234 l4 -7"/>
+<text class="t m" x="450" y="236">steps up or down to change program</text>
+<text class="t m" x="40" y="288">one endless loop: tape leaves the middle of the reel and returns to the outside</text>
+</svg>
+<figcaption>A simplified drawing, not a service diagram. The player holds the head, capstan and drive; the cartridge holds the loop, the pinch roller and a small pressure pad.</figcaption>
+</figure>
+<ul class="facts">
+<li>An eight-track has eight tracks, which is four stereo programs. The head moves between them, and a strip of metal foil spliced into the tape tells the player when to switch.</li>
+<li>Because the tape is one endless loop there is no rewind. The player offers play, fast-forward, record and program change.</li>
+<li>The format came together in 1964, led by Bill Lear of Lear Jet together with Ampex, Ford, General Motors, Motorola and RCA Victor.</li>
+<li>Ford offered factory and dealer-installed players from September 1965 on three 1966 models, the Mustang, Thunderbird and Lincoln.</li>
+<li>US sales peaked in 1978. Stores stopped stocking them around 1982 and 1983.</li>
+</ul>
+</div>
+
+<div class="gblock">
+<h3>The signal path in this deck</h3>
+<figure class="fig">
+<svg viewBox="0 0 760 270" role="img" aria-label="Block diagram: tape to tone controls to left and right split, then level knobs to the output, with branches to the scope and VU meters and the record feed">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#121416"/></marker><marker id="ag" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f8f6c"/></marker></defs>
+<rect class="bx" x="10" y="100" width="100" height="56" rx="8"/><text class="t" x="60" y="124" text-anchor="middle">Tape</text><text class="t m" x="60" y="140" text-anchor="middle">one program</text>
+<rect class="bx" x="140" y="100" width="116" height="56" rx="8"/><text class="t" x="198" y="124" text-anchor="middle">Bass, Treble</text><text class="t m" x="198" y="140" text-anchor="middle">and Pitch</text>
+<rect class="bx" x="286" y="100" width="116" height="56" rx="8"/><text class="t" x="344" y="124" text-anchor="middle">Left / Right</text><text class="t m" x="344" y="140" text-anchor="middle">Mono, R inv</text>
+<rect class="bx" x="432" y="100" width="100" height="56" rx="8"/><text class="t" x="482" y="124" text-anchor="middle">Level L, R</text><text class="t m" x="482" y="140" text-anchor="middle">knobs</text>
+<rect class="bx" x="600" y="100" width="150" height="56" rx="8"/><text class="t" x="675" y="124" text-anchor="middle">Speakers</text><text class="t m" x="675" y="140" text-anchor="middle">Mute switch</text>
+<g stroke="#121416" stroke-width="1.4" fill="none" marker-end="url(#ah)"><path d="M110 128 H138"/><path d="M256 128 H284"/><path d="M402 128 H430"/><path d="M532 128 H598"/></g>
+<g stroke="#0f8f6c" stroke-width="1.6" fill="none" marker-end="url(#ag)"><path d="M482 100 V54 H598"/><path d="M482 156 V216 H598"/></g>
+<rect class="bx ac" x="600" y="26" width="150" height="56" rx="8"/><text class="t" x="675" y="50" text-anchor="middle">Scope</text><text class="t m" x="675" y="66" text-anchor="middle">left = X, right = Y</text>
+<rect class="bx ac" x="600" y="188" width="150" height="56" rx="8"/><text class="t" x="675" y="212" text-anchor="middle">VU meters</text><text class="t m" x="675" y="228" text-anchor="middle">left and right level</text>
+<text class="t m" x="466" y="262" text-anchor="end">Record also takes a copy after the level knobs and presses it onto a new tape</text>
+</svg>
+<figcaption>The scope and meters listen after the level knobs, so turning a level knob changes the picture as well as the volume. Mute only silences the speakers: the scope and meters keep working.</figcaption>
+</figure>
+<p>Two extra touches make it behave like a real machine. A slow wobble in pitch, wow and flutter, is always running. Stop and Eject let the tape slow down with a falling pitch, and a program change makes the loud mechanical click before the next program starts.</p>
+</div>
+
+<div class="gblock">
+<h3>Classic scopes worth knowing</h3>
+<p>Loved, not ranked. These are the instruments engineers and collectors keep coming back to.</p>
+<div class="cards">
+<article class="card"><span class="yr">1947</span><b>Tektronix 511</b><p>The company's first product, and the first scope with a triggered sweep, which holds a repeating signal still on the screen. It launched both Tektronix and the modern oscilloscope.</p></article>
+<article class="card"><span class="yr">1969 to early 1990s</span><b>Tektronix 7000 series</b><p>A mainframe that takes plug-in amplifiers and time bases. The last digit of the model number is the number of plug-in bays. The 7704A, a 200 MHz model, was built from 1972 to 1987.</p></article>
+<article class="card"><span class="yr">1972 to 1983</span><b>Tektronix 465</b><p>A portable 100 MHz dual-trace scope with two time bases. Apart from the tube it is all solid-state, built with integrated circuits and tunnel diodes. Production ran for about a decade.</p></article>
+<article class="card"><span class="yr">1976 to 1985</span><b>HP 1740A</b><p>A 100 MHz bench scope from Hewlett-Packard with an 8 by 10 cm screen, a direct rival to the Tektronix 465 in the same years.</p></article>
+<article class="card"><span class="yr">Bench classic</span><b>B&amp;K Precision 1540 series</b><p>Dual-trace analog scopes at a friendly price. The related 1541D is a 40 MHz, two-channel model. The model number on this page's scope is a nod to it.</p></article>
+</div>
+</div>
+
+<p class="foot gsrc"><b>Sources.</b>
+<a href="https://w140.com/tekwiki/wiki/465" target="_blank" rel="noopener">TekWiki: Tektronix 465</a> ·
+<a href="https://w140.com/tekwiki/wiki/Introduction_7000_series" target="_blank" rel="noopener">TekWiki: 7000 series</a> ·
+<a href="https://w140.com/tekwiki/wiki/7704A" target="_blank" rel="noopener">TekWiki: 7704A</a> ·
+<a href="https://www.ganssle.com/rants/thetektronix511.htm" target="_blank" rel="noopener">Jack Ganssle on the Tektronix 511</a> ·
+<a href="https://radiomuseum.org/r/hewlett_pa_oszilloskop_1740a.html" target="_blank" rel="noopener">Radiomuseum: HP 1740A</a> ·
+<a href="https://www.bkprecision.com/products/9/1541D" target="_blank" rel="noopener">B&amp;K Precision 1541D</a> ·
+<a href="https://en.wikipedia.org/wiki/8-track_cartridge" target="_blank" rel="noopener">Wikipedia: 8-track cartridge</a> ·
+<a href="https://jalopnik.com/how-ford-helped-invent-the-8-track-5639157" target="_blank" rel="noopener">Jalopnik on Ford and the 8-track</a> ·
+<a href="https://www.britannica.com/topic/Lissajous-figure" target="_blank" rel="noopener">Britannica: Lissajous figure</a> ·
+<a href="https://mathshistory.st-andrews.ac.uk/Biographies/Lissajous/" target="_blank" rel="noopener">MacTutor: Lissajous</a>.
+Diagrams are original and simplified.</p>
+</section>
+<script>
+(function(){
+const el=document.getElementById('liss');if(!el)return;
+const F=[[1,1,0,'1 : 1, in step','a line'],[1,1,.5,'1 : 1, quarter cycle apart','a circle'],[1,2,.5,'1 : 2','a figure eight'],[2,3,.5,'2 : 3','a braid'],[3,4,.5,'3 : 4','a knot'],[3,2,.25,'3 : 2','a pretzel']];
+F.forEach(f=>{
+  let d='';for(let i=0;i<=400;i++){const t=i/400*Math.PI*2;
+    const x=Math.sin(f[0]*t+f[2]*Math.PI)*42+50,y=Math.sin(f[1]*t)*42+50;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
+  const c=document.createElement('div');c.className='lz';
+  c.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="8" fill="#0b1210"/><path d="'+d+'" fill="none" stroke="#3dffc2" stroke-width="1.6" stroke-linejoin="round" opacity=".95"/></svg><div>'+f[3]+'<br><b style="color:#121416;font-weight:500">'+f[4]+'</b></div>';
+  el.appendChild(c);
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Eight-Track Scope Deck
+
+A static website: one HTML page, one JavaScript library (three.min.js) and your audio files.
+There is no server code and no build step.
+
+## Put it online
+Upload this whole folder to any static host. Drag-and-drop works on:
+- Netlify Drop (app.netlify.com/drop)
+- Cloudflare Pages
+- GitHub Pages
+- Vercel
+
+To try it on your own computer, open a terminal in this folder and run `python3 -m http.server 8000`,
+then visit http://localhost:8000. Double-clicking index.html also opens the deck, but browsers block the
+albums folder from loading that way, so use the local server or a host.
+
+## Add your albums
+1. Make a folder inside `albums/` for each album and put the audio files in it (MP3, M4A or WAV).
+2. List them in `albums/albums.json`. Copy `albums.example.json` as a starting point.
+   Paths are relative to the `albums/` folder. Title and artist are cut to 22 characters on the tape label.
+3. Upload or refresh. Each album becomes a tape in the row under the deck.
+
+An eight-track has four programs. The songs of an album are spread over the four programs in order,
+so a 12-song album plays as 3 + 3 + 3 + 3, and the Prog key steps through them.
+
+Tips
+- Keep a tape under about 40 minutes. The browser decodes it in memory (roughly 10 MB per minute).
+- Only host music you have the right to share. A public site lets anyone download the files.
+
+## Add albums from the page itself
+The "Add an album from your audio files" button builds a tape from files on your device. Those tapes are
+saved in that browser only (on that device); they are never uploaded.
+
+
+## Cover art
+
+Add an optional `"cover": "my-album/cover.jpg"` line to an album in `albums/albums.json` and the picture is printed on the tape label. Square images around 600 px work well.
