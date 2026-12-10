@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A playable 3D eight-track stereo recorder with a walnut case and silver faceplate, stacked on a bench oscilloscope on a white page, with a scrollable row of spinning tape cartridges underneath, cables, headphones and working VU meters. Tap a tape and it lifts, flies to the deck and slides into the slot with a click. Press play and the left and right audio channels draw glowing X-Y patterns on a green phosphor screen. Comes with original synthesized album tapes and lets you press a tape from your own audio files. Also called a vectorscope, Lissajous music player or cassette deck simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=Playball&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=Playball&family=Righteous&display=swap" rel="stylesheet">
 <style>
 /* Plan: a blank white page. The deck is one WebGL scene with a scrolling row of tapes under it; ink black and phosphor teal are the only strong colours. */
 :root{color-scheme:light;--bg:#fff;--ink:#121416;--mut:#6c7378;--line:#e4e6e8;--phos:#0f8f6c;--f-d:'Michroma',system-ui,sans-serif;--f-b:'IBM Plex Mono',ui-monospace,monospace}
@@ -525,6 +525,22 @@ function spineTex(c){
   });
 }
 
+/* the end of the tape that sticks out of the slot: the album name, printed big */
+function endTex(c){
+  return ctex(1024,174,(g,w,h)=>{
+    g.fillStyle='#121110';g.fillRect(0,0,w,h);
+    const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,c.color);gr.addColorStop(1,'#0b0b0b');
+    g.fillStyle=gr;g.fillRect(10,12,w-20,h-24);
+    g.fillStyle='rgba(255,255,255,.08)';g.fillRect(10,12,w-20,(h-24)*.45);
+    g.textBaseline='middle';g.textAlign='left';
+    let t=c.title,sz=96;g.font=sz+'px Righteous, '+FD;
+    while(g.measureText(t).width>w-300&&sz>34){sz-=4;g.font=sz+'px Righteous, '+FD;}
+    g.shadowColor='rgba(255,255,255,.55)';g.shadowBlur=14;g.fillStyle='#fff';g.fillText(t,40,h/2+4);g.shadowBlur=0;
+    g.textAlign='right';g.fillStyle='rgba(255,255,255,.78)';g.font='500 24px '+FB;g.fillText(c.artist.toUpperCase().slice(0,22),w-40,h/2-16);
+    g.fillStyle='rgba(255,255,255,.5)';g.font='500 18px '+FB;g.fillText('8-TRACK STEREO',w-40,h/2+20);
+  });
+}
+
 /* ---------- cables, plugs and headphones ---------- */
 function cable(pts,r){
   const cu=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])),false,'catmullrom',.35);
@@ -891,7 +907,7 @@ function labelTex(c){
 }
 function addCartMesh(c){
   const lt=labelTex(c),lm=new THREE.MeshStandardMaterial({map:lt.t,roughness:.45});
-  const p=M.plastic,em=new THREE.MeshStandardMaterial({map:spineTex(c).t,roughness:.5}),ez=new THREE.MeshStandardMaterial({color:new THREE.Color(c.color).multiplyScalar(.7),roughness:.5}),m=new THREE.Mesh(new THREE.BoxGeometry(CW,CH,CD),[em,p,lm,p,ez,p]);
+  const p=M.plastic,em=new THREE.MeshStandardMaterial({map:spineTex(c).t,roughness:.5}),ez=new THREE.MeshStandardMaterial({map:endTex(c).t,roughness:.4}),m=new THREE.Mesh(new THREE.BoxGeometry(CW,CH,CD),[em,p,lm,p,ez,p]);
   m.castShadow=m.receiveShadow=false;scene.add(m);
   const r={c,mesh:m,state:'shelf',idx:carts.length,away:false,spin:0,foc:0,label:lt};
   m.rotation.order='YXZ';m.rotation.x=HALF;
@@ -1266,7 +1282,7 @@ resize();window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(resize).observe(wrap);
 renderKeys();updateCam();requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load){
-  Promise.all([document.fonts.load('600 20px "IBM Plex Mono"'),document.fonts.load('400 20px Michroma'),document.fonts.load('italic 400 40px Playball')])
+  Promise.all([document.fonts.load('600 20px "IBM Plex Mono"'),document.fonts.load('400 20px Michroma'),document.fonts.load('italic 400 40px Playball'),document.fonts.load('400 40px Righteous')])
     .catch(()=>{}).then(()=>redraws.forEach(o=>o.redraw()));
 }
 window.__ET3D={hits,strip,doorG,S,carts,keys,knobs,pickCart,ejectCart,power,cam,CV,vv,
