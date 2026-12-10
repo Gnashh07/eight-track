@@ -810,7 +810,7 @@ function ytAttach(stream,label){
   if(S.eng||(S.playing&&!isYT()))stopEngine();
   if(S.recOn)toggleRec();
   ytStream=stream;S.yt=true;
-  const src=ET.ctx.createMediaStreamSource(new MediaStream(at)),cc=(at[0].getSettings&&at[0].getSettings().channelCount)||src.channelCount;
+  const src=ET.ctx.createMediaStreamSource(new MediaStream(at)),cc=/^(Live scope|Tab audio)$/.test(label)?2:((at[0].getSettings&&at[0].getSettings().channelCount)||1);
   if(cc>=2){ytSrc=src;src.connect(ET.bus);}
   else{   // one channel: X is the sound, Y is the same sound 1.5 ms later, which turns it into real loops
     const m=ET.ctx.createChannelMerger(2),d=ET.ctx.createDelay(.05);d.delayTime.value=.0015;
