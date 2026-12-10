@@ -52,7 +52,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="stage"><canvas id="gl" role="img" aria-label="3D eight-track recorder stacked on an oscilloscope, with a scrolling row of tape cartridges underneath"></canvas></div>
 <div class="status" id="status" role="status">Power is off. Press Power on the deck.</div>
 <div class="col">
-<div class="btnrow"><button class="btn" id="openMaker">+ Add an album from your audio files</button></div>
+<div class="btnrow"><button class="btn" id="openMaker">+ Add an album from your audio files</button><button class="btn" id="openYT">Scope a YouTube video</button></div>
+<section class="maker" id="ytbox" hidden aria-label="Scope a YouTube video">
+<label>YouTube link<input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"></label>
+<div class="btnrow"><button class="btn" id="ytLoad">Load video</button><button class="btn" id="ytConnect">Connect the scope</button><button class="btn" id="ytMic">Use microphone instead</button><button class="btn" id="ytOff">Disconnect</button></div>
+<div id="ytFrame" style="width:100%;max-width:560px;aspect-ratio:16/9;background:#f1f2f3;border-radius:10px;overflow:hidden"></div>
+<p class="foot">1. Switch the deck on. 2. Load a video and press play inside it. 3. Press Connect the scope, choose This Tab, and tick Share tab audio. The scope then draws the song as it plays. This works in Chrome and Edge on a computer. The audio stays in your browser and is not saved, and Record is switched off while a video is connected.</p>
+<p class="foot" id="ytMsg" role="status"></p>
+</section>
 <section class="maker" id="maker" hidden aria-label="Add an album">
 <label>Album title<input type="text" id="mkTitle" maxlength="22" value="My Album"></label>
 <label>Artist<input type="text" id="mkArtist" maxlength="22" value="Various"></label>
@@ -604,9 +611,10 @@ async function haltTape(ms){   // the tape slows down with a falling pitch, then
   if(S.playing&&ET.ctx&&!S.slowing){S.slowing=true;ET.tapeSlow(-2400,ms/3200);await wait(ms);S.slowing=false;}
   stopEngine();clearTimeout(resetT);resetT=setTimeout(()=>ET.tapeSet&&ET.ctx&&ET.tapeSet(0),500);
 }
-function stopEngine(){if(S.eng)S.eng.stop();S.playing=false;if(ET.ctx)ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);}
+function stopEngine(){ytDisconnect(true);if(S.eng)S.eng.stop();S.playing=false;if(ET.ctx)ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);}
 function play(){
   if(!S.power||!S.cart)return;
+  ytDisconnect(true);
   ET.initAudio();applyLevels();applyRoute();setSpeed();
   const P=S.cart.programs[S.prog];
   if(!S.eng){S.eng=ET.makeEngine(P);if(S.startAt&&S.eng.seek)S.eng.seek(S.startAt);}
@@ -697,9 +705,77 @@ function toggleRec(){
   renderKeys();
 }
 function setMode(m){S.mode=m;renderKeys();}
-function applyRoute(){if(!ET.ctx)return;ET.route(S.mono,S.rinv);ET.outG.gain.value=S.mute?0:1;}
+function applyRoute(){if(!ET.ctx)return;ET.route(S.mono,S.rinv);ET.outG.gain.value=(S.mute||S.yt)?0:1;}
+/* ---------- YouTube / live input: the video plays in its own frame, the scope listens to the captured audio ---------- */
+let ytSrc=null,ytStream=null;
+function ytMsg(t){const e=$('ytMsg');if(e)e.textContent=t;status(t);}
+function ytId(u){
+  try{const x=new URL(u.trim());
+    if(/youtu\.be$/.test(x.hostname))return{v:x.pathname.slice(1),l:x.searchParams.get('list')};
+    if(/youtube(-nocookie)?\.com$/.test(x.hostname)){
+      const m=x.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/);
+      return{v:m?m[1]:x.searchParams.get('v'),l:x.searchParams.get('list')};}
+  }catch(_){}
+  return null;
+}
+function ytLoad(){
+  const id=ytId($('ytUrl').value);
+  if(!id||(!id.v&&!id.l)){ytMsg('That does not look like a YouTube link.');return;}
+  const f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+(id.v||'videoseries')+'?playsinline=1&rel=0'+(id.l?'&list='+encodeURIComponent(id.l):'');
+  f.title='YouTube video';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+  f.style.cssText='width:100%;height:100%;border:0';
+  const box=$('ytFrame');box.textContent='';box.appendChild(f);
+  ytMsg('Video loaded. Press play in the video, then Connect the scope.');
+}
+function ytDisconnect(quiet){
+  if(ytSrc){try{ytSrc.disconnect();}catch(_){}ytSrc=null;}
+  if(ytStream){ytStream.getTracks().forEach(t=>t.stop());ytStream=null;}
+  if(S.yt){S.yt=false;applyRoute();if(!quiet)ytMsg('Scope disconnected.');}
+}
+function ytAttach(stream,label){
+  const at=stream.getAudioTracks();
+  if(!at.length){stream.getTracks().forEach(t=>t.stop());ytMsg('No audio was shared. Choose This Tab and tick Share tab audio.');return false;}
+  ytDisconnect(true);
+  if(S.playing||S.eng)stopEngine();
+  if(S.recOn)toggleRec();
+  ytStream=stream;S.yt=true;
+  ytSrc=ET.ctx.createMediaStreamSource(new MediaStream(at));ytSrc.connect(ET.bus);
+  ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);
+  applyLevels();applyRoute();renderKeys();
+  at[0].addEventListener('ended',()=>ytDisconnect());
+  ytMsg(label+' connected. The scope is drawing it live.');
+  return true;
+}
+async function ytConnect(){
+  if(!S.power){ytMsg('Switch the deck on first.');return;}
+  const md=navigator.mediaDevices;
+  if(!md||!md.getDisplayMedia){ytMsg('This browser cannot share tab audio. Try Chrome or Edge on a computer, or use the microphone.');return;}
+  ET.initAudio();
+  let st;
+  try{st=await md.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'});}
+  catch(e){ytMsg('Sharing was cancelled.');return;}
+  ytAttach(st,'Tab audio');
+}
+async function ytMic(){
+  if(!S.power){ytMsg('Switch the deck on first.');return;}
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){ytMsg('This browser has no microphone access.');return;}
+  ET.initAudio();
+  let st;
+  try{st=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){ytMsg('Microphone access was not allowed.');return;}
+  ytAttach(st,'Microphone');
+}
+$('openYT').addEventListener('click',()=>{const b=$('ytbox');b.hidden=!b.hidden;});
+$('ytLoad').addEventListener('click',ytLoad);
+$('ytUrl').addEventListener('keydown',e=>{if(e.key==='Enter')ytLoad();});
+$('ytConnect').addEventListener('click',ytConnect);
+$('ytMic').addEventListener('click',ytMic);
+$('ytOff').addEventListener('click',()=>ytDisconnect());
 function setSpeed(){ET.speed=S.pitch*(ffOn?2.4:1);if(S.eng)S.eng.setSpeed();}
 async function stop(){
+  if(S.yt){ytDisconnect();return;}
   if(!S.power||!S.cart){status(S.power?'Pick a tape first.':'Power is off.');return;}
   if(S.slowing)return;
   if(S.playing||S.paused){const tok=S.token;await haltTape(700);if(tok!==S.token)return;S.paused=false;status('Stopped.');renderKeys();}
