@@ -37,6 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sw2{display:flex;gap:8px;flex-wrap:wrap}
 .chip{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
 .chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+.tape .ytx{display:none}
 .foot{color:var(--mut);font-size:11px;line-height:1.7;margin:0}
 .foot b{color:var(--ink);font-weight:500}
 .link{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;font-size:11px}
@@ -53,11 +54,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="status" id="status" role="status">Power is off. Press Power on the deck.</div>
 <div class="col">
 <div class="btnrow"><button class="btn" id="openMaker">+ Add an album from your audio files</button><button class="btn" id="openYT">Scope a YouTube video</button></div>
-<section class="maker" id="ytbox" hidden aria-label="Scope a YouTube video">
-<label>YouTube link<input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"></label>
-<div class="btnrow"><button class="btn" id="ytLoad">Load video</button><button class="btn" id="ytConnect">Connect the scope</button><button class="btn" id="ytMic">Use microphone instead</button><button class="btn" id="ytOff">Disconnect</button></div>
+<section class="maker" id="ytbox" hidden aria-label="YouTube player">
+<label class="ytx">YouTube link<input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"></label>
+<div class="btnrow ytx"><button class="btn" id="ytLoad">Load video</button><button class="btn" id="ytConnect">Real tab audio (computer)</button><button class="btn" id="ytMic">Real audio from the microphone</button><button class="btn" id="ytOff">Disconnect</button></div>
 <div id="ytFrame" style="width:100%;max-width:560px;aspect-ratio:16/9;background:#f1f2f3;border-radius:10px;overflow:hidden"></div>
-<p class="foot">1. Switch the deck on. 2. Load a video and press play inside it. 3. Press Connect the scope, choose This Tab, and tick Share tab audio. The scope then draws the song as it plays. This works in Chrome and Edge on a computer. The audio stays in your browser and is not saved, and Record is switched off while a video is connected.</p>
+<p class="foot">Press play in the video and the scope starts moving. For YouTube songs the scope is a simulation that follows the song's timing and beat. It is not the song's real waveform, because browsers do not let a page read YouTube's audio. On a computer in Chrome or Edge you can switch to the real audio with Real tab audio: choose This Tab and tick Share tab audio. The microphone button listens through your mic.</p>
 <p class="foot" id="ytMsg" role="status"></p>
 </section>
 <section class="maker" id="maker" hidden aria-label="Add an album">
@@ -601,7 +602,7 @@ async function haltTape(ms){   // the tape slows down with a falling pitch, then
 function stopEngine(){if(S.eng)S.eng.stop();S.playing=false;if(ET.ctx)ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);}
 function play(){
   if(!S.power||!S.cart)return;
-  if(isYT()){ytCmd('playVideo');S.playing=true;S.paused=false;status(S.yt?'Playing from YouTube.':'Playing. Press Connect the scope to draw it.');renderKeys();return;}
+  if(isYT()){ytCmd('playVideo');S.playing=true;S.paused=false;status('Playing from YouTube.');renderKeys();return;}
   ytDisconnect(true);
   ET.initAudio();applyLevels();applyRoute();setSpeed();
   const P=S.cart.programs[S.prog];
@@ -620,13 +621,13 @@ async function pause(){
 }
 function deckLoaded(c){
   S.cart=c;S.prog=0;S.eng=null;S.tape=0;S.autoClock=0;S.paused=false;
-  if(c.yt){S.playing=false;ytEmbed({l:c.yt});ytMsg('Tape in: '+c.title+'. Press play in the video, then Connect the scope to draw it.');renderKeys();return;}
+  if(c.yt){S.playing=false;ytEmbed({l:c.yt},true);ytMsg('Tape in: '+c.title+'. Press play in the video.');renderKeys();return;}
   if(S.power){status('Tape in. Playing.');setTimeout(play,200);}else status('Tape in. Press Power to play.');
   renderKeys();
 }
 function deckUnload(){
   if(S.recOn)toggleRec();
-  if(isYT()){const f=document.querySelector('#ytFrame iframe');if(f)f.remove();S.playing=false;}
+  if(isYT()){const f=document.querySelector('#ytFrame iframe');if(f)f.remove();S.playing=false;simOff();}
   stopEngine();S.eng=null;S.paused=false;S.token++;S.cart=null;renderKeys();
 }
 function goProgram(n,startAt){
@@ -712,22 +713,72 @@ function ytId(u){
   }catch(_){}
   return null;
 }
-function ytEmbed(id){
+function ytEmbed(id,fromTape){
+  $('ytbox').classList.toggle('tape',!!fromTape);
   const f=document.createElement('iframe');
   f.src='https://www.youtube-nocookie.com/embed/'+(id.v||'videoseries')+'?playsinline=1&rel=0&enablejsapi=1'+(location.protocol.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'')+(id.l?'&list='+encodeURIComponent(id.l):'');
   f.title='YouTube video';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
   f.style.cssText='width:100%;height:100%;border:0';
+  f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widgetapi'}),'*');}catch(_){}});
   const box=$('ytFrame');box.textContent='';box.appendChild(f);$('ytbox').hidden=false;
 }
 function ytLoad(){
   const id=ytId($('ytUrl').value);
   if(!id||(!id.v&&!id.l)){ytMsg('That does not look like a YouTube link.');return;}
   ytEmbed(id);
-  ytMsg('Video loaded. Press play in the video, then Connect the scope.');
+  ytMsg('Video loaded. Press play in the video.');
 }
+/* simulated scope signal for YouTube tapes: two tones that drift through simple ratios, pulsed to a beat, fed to the scope and meters only */
+let sim=null,simT=0,simTs=0,simSeed=1;
+function simBuild(){
+  const c=ET.ctx,o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator(),g3=c.createGain(),g1=c.createGain(),g2=c.createGain(),m=c.createChannelMerger(2),env=c.createGain();
+  o1.connect(g1);o3.connect(g3);g1.connect(m,0,0);g3.connect(m,0,0);o2.connect(g2);g2.connect(m,0,1);m.connect(env);env.connect(ET.bus);
+  g1.gain.value=1;g2.gain.value=1;g3.gain.value=.22;env.gain.value=0;
+  o1.start();o2.start();o3.start();
+  sim={o1,o2,o3,env,on:false,iv:setInterval(simTick,90)};
+}
+const SIMR=[[2,3],[1,2],[3,4],[3,2],[4,5],[1,1],[5,6],[2,1]];
+function simTick(){
+  if(!sim||!ET.ctx)return;const c=ET.ctx,t=c.currentTime;
+  if(!sim.on){sim.env.gain.setTargetAtTime(0,t,.15);return;}
+  const T=simT+(performance.now()-simTs)/1000,seg=Math.floor(T/13)+simSeed,r=SIMR[seg%SIMR.length],base=98*Math.pow(2,(simSeed%7)/12);
+  sim.o1.frequency.setTargetAtTime(base*r[0],t,.6);
+  sim.o2.frequency.setTargetAtTime(base*r[1]+Math.sin(T*.35)*.22,t,.6);
+  sim.o3.frequency.setTargetAtTime(base*r[0]*3,t,.6);
+  const bpm=82+(simSeed*11)%54,ph=(T*bpm/60)%1,pulse=Math.exp(-ph*3.6);
+  sim.env.gain.setTargetAtTime(.2+.3*pulse,t,.025);
+}
+function simPlay(){
+  if(!S.power||ytStream||!ET.ctx||!isYT()&&!$('ytFrame').firstChild)return;
+  if(!sim)simBuild();
+  let h=0;const nm=(S.cart&&S.cart.title)||'x';for(let i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))|0;
+  simSeed=(Math.abs(h)+(simIdx||0)*3)%97;
+  S.yt=true;applyRoute();sim.on=true;
+}
+function simQuiet(){if(sim)sim.on=false;}
+function simStop(){if(!sim)return;clearInterval(sim.iv);try{sim.o1.stop();sim.o2.stop();sim.o3.stop();}catch(_){}try{sim.env.disconnect();}catch(_){}sim=null;}
+function simOff(){simStop();if(S.yt&&!ytStream&&!ytSrc){S.yt=false;applyRoute();}}
+let simIdx=0;
+window.addEventListener('message',e=>{
+  let host='';try{host=new URL(e.origin).hostname;}catch(_){return;}
+  if(!/(^|\.)youtube(-nocookie)?\.com$/.test(host))return;
+  let d=e.data;try{if(typeof d==='string')d=JSON.parse(d);}catch(_){return;}
+  if(!d||typeof d!=='object')return;
+  const info=d.info;
+  const st=d.event==='onStateChange'?info:(d.event==='infoDelivery'&&info&&typeof info.playerState==='number'?info.playerState:null);
+  if(d.event==='infoDelivery'&&info){
+    if(typeof info.currentTime==='number'){simT=info.currentTime;simTs=performance.now();}
+    if(typeof info.playlistIndex==='number')simIdx=info.playlistIndex;
+  }
+  if(typeof st==='number'){
+    if(st===1){if(isYT()){S.playing=true;S.paused=false;renderKeys();}simPlay();}
+    else if(st!==3){if(isYT()){S.playing=false;S.paused=st===2;renderKeys();}simQuiet();}
+  }
+});
 function ytCmd(fn){const f=document.querySelector('#ytFrame iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*');}
 const isYT=()=>!!(S.cart&&S.cart.yt);
 function ytDisconnect(quiet){
+  simStop();
   if(ytSrc){try{ytSrc.disconnect();}catch(_){}ytSrc=null;}
   if(ytStream){ytStream.getTracks().forEach(t=>t.stop());ytStream=null;}
   if(S.yt){S.yt=false;applyRoute();if(!quiet)ytMsg('Scope disconnected.');}
