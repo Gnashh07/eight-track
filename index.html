@@ -335,6 +335,14 @@ const grat=ctex(480,368,(g,w,h)=>{
   const gl=g.createLinearGradient(0,0,w*.7,h*.7);gl.addColorStop(0,'rgba(255,255,255,.10)');gl.addColorStop(.35,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(0,0,w,h);
 });
 plane(5.4,4.14,new THREE.MeshBasicMaterial({map:grat.t,transparent:true,depthWrite:false}),SCX,4.3,SF+.33);
+/* screen glow: the lit tube spills light onto the faceplate and softly tints the page around the scope */
+const GLOWC=[0x3cffbe,0xffaa28,0x78beff];
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.4)');r.addColorStop(.75,'rgba(255,255,255,.1)');r.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=r;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
+const glowF=plane(12,5.8,new THREE.MeshBasicMaterial({map:glowTex,color:GLOWC[0],transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),SCX,4.3,SF+.02);
+const glowB=plane(22,13,new THREE.MeshBasicMaterial({map:glowTex,color:GLOWC[0],transparent:true,opacity:0,depthWrite:false}),0,4.3,-4.6);
+glowB.renderOrder=-1;let scG=0;
 const SK=[[3.3,5.8,'VOLTS/DIV','kVolts'],[4.9,5.8,'INTENSITY','kInt'],[3.3,4.1,'PERSIST','kPers'],[4.9,4.1,'X POS','kXp'],[4.1,2.45,'Y POS','kYp']];
 decal(legend(12,7,7,[
   ['1540',-5.25,6.55,26],['OSCILLOSCOPE',5.15,6.6,17,'right'],
@@ -1072,6 +1080,9 @@ function frame(now){
   recLed.material.color.setHex(S.recOn&&((now/400)|0)%2?0xff3b1f:0x3a1410);
   for(const id in keys){const k=keys[id],t=pressed===id?-.2:0;k.press+=(t-k.press)*.5;k.mesh.position.z=k.base+k.press;}
   glow.intensity+=((S.power?.3:0)-glow.intensity)*.08;
+  scG+=((S.power?.5+.5*Math.min(1,Math.max(vv[0],vv[1])):0)-scG)*.08;
+  glowF.material.color.setHex(GLOWC[S.col]);glowB.material.color.setHex(GLOWC[S.col]);
+  glowF.material.opacity=scG*.55;glowB.material.opacity=scG*.85;
   if(++__tn%90===0)tuneEnv();
   renderer.render(scene,cam);requestAnimationFrame(frame);
 }
