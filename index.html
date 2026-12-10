@@ -38,6 +38,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
 .chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
 .tape .ytx{display:none}
+#ytbox.tape{border:0;background:none;padding:0;align-items:center}
+#ytbox.tape .foot{display:none}
+#ytbox.tape #ytFrame{width:200px!important;height:200px;aspect-ratio:auto!important;max-width:none!important}
 .foot{color:var(--mut);font-size:11px;line-height:1.7;margin:0}
 .foot b{color:var(--ink);font-weight:500}
 .link{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;font-size:11px}
@@ -479,7 +482,7 @@ const KX=[.1,1.5,2.9,4.3];
 [['power','Power'],['play','Play'],['pause','Pause'],['stop','Stop']].forEach(([id,l],i)=>addKey(id,l,KX[i],14.85,1.25,.75,DF,'dark'));
 [['prog','Prog'],['ff','FF'],['eject','Eject'],['rec','Rec']].forEach(([id,l],i)=>addKey(id,l,KX[i],13.88,1.25,.75,DF,'dark'));
 [['mute','Mute'],['mono','Mono'],['rinv','R inv'],['auto','Auto']].forEach(([id,l],i)=>addKey(id,l,KX[i],13.0,1.25,.55,DF,'dark'));
-[['prev','Prev song',.78],['next','Next song',3.62]].forEach(([id,l,x])=>addKey(id,l,x,12.2,2.6,.55,DF,'dark'));
+[['prev','Prev song',.78],['next','Next song  >>',3.62]].forEach(([id,l,x])=>addKey(id,l,x,12.2,2.6,.55,DF,'dark'));
 [['mxy','X-Y'],['myt','Y-T'],['mcol','Color'],['mfrz','Freeze']].forEach(([id,l],i)=>addKey(id,l,-4.5+i*1.7,1.0,1.55,.9,SF,'dark'));
 function addKnob(id,x,y,z,r,v0){
   const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
@@ -587,7 +590,7 @@ let dubN=0,recorder=null,recTimer=null,shelfX=0;
 const status=m=>{$('status').textContent=m;};
 const fmt=s=>{s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 function renderKeys(){
-  const on={power:S.power,play:S.playing,pause:S.paused,auto:S.auto,rec:S.recOn,mxy:S.mode==='xy',myt:S.mode==='yt',ff:ffOn,mute:S.mute,mono:S.mono,rinv:S.rinv,mfrz:S.frz};
+  const on={power:S.power,play:S.playing,pause:S.paused,auto:S.auto,rec:S.recOn,mxy:S.mode==='xy',myt:S.mode==='yt',ff:ffOn,mute:S.mute,mono:S.mono,rinv:S.rinv,mfrz:S.frz,next:!!(S.cart&&S.cart.yt)};
   for(const id in keys){const k=keys[id],v=!!on[id];if(k.on!==v){k.on=v;k.tex.redraw();}}
 }
 let ffOn=false;
