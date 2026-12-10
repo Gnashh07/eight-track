@@ -659,7 +659,7 @@ function goProgram(n,startAt){
 }
 function nextProgram(){
   if(!S.power||!S.cart){status(S.power?'Insert a tape first.':'Power is off.');return;}
-  if(isYT()){ytCmd('nextVideo');sfx.chunk();status('Next song.');return;}
+  if(isYT()){ytCmd('nextVideo');sfx.chunk();S.autoClock=0;status('Next song.');return;}
   goProgram((S.prog+1)%S.cart.programs.length,0);
 }
 /* songs: a program holds one or more songs end to end; Prev / Next song move between them, and across programs at the ends */
@@ -701,6 +701,7 @@ function ff(on){
 }
 function toggleRec(){
   if(!S.recOn){
+    if(S.yt||(S.cart&&S.cart.yt)){status('Record works with your own audio files, not with YouTube tapes.');return;}
     if(!S.playing){status('Start a tape, then press Record.');return;}
     if(!ET.recDest||typeof MediaRecorder==='undefined'){status('Recording is not supported in this browser.');return;}
     const chunks=[];
@@ -789,13 +790,17 @@ window.addEventListener('message',e=>{
   if(d.event==='infoDelivery'&&info){
     if(typeof info.currentTime==='number'){simT=info.currentTime;simTs=performance.now();}
     if(typeof info.playlistIndex==='number')simIdx=info.playlistIndex;
+    if(isYT()){   // the deck's display follows the video: time into the song, and which of the four programs holds it
+      if(typeof info.currentTime==='number')S.tape=info.currentTime;
+      if(typeof info.playlistIndex==='number'){let n=info.playlistIndex,p=0;const ps=S.cart.programs;while(p<ps.length-1&&n>=ps[p].names.length){n-=ps[p].names.length;p++;}S.prog=p;}
+    }
   }
   if(typeof st==='number'){
-    if(st===1){if(isYT()){S.playing=true;S.paused=false;renderKeys();}simPlay();}
+    if(st===1){if(isYT()){if(!S.playing){setSpeed();if(S.mute)ytCmd('mute');}S.playing=true;S.paused=false;renderKeys();}simPlay();}
     else if(st!==3){if(isYT()){S.playing=false;S.paused=st===2;renderKeys();}simQuiet();}
   }
 });
-function ytCmd(fn){const f=document.querySelector('#ytFrame iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*');}
+function ytCmd(fn,args){const f=document.querySelector('#ytFrame iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:args||[]}),'*');}
 const isYT=()=>!!(S.cart&&S.cart.yt);
 function ytDisconnect(quiet){
   simStop();
@@ -884,7 +889,8 @@ $('ytMic').addEventListener('click',ytMic);
 $('ytOff').addEventListener('click',()=>{ytDisconnect();liveUI();});
 $('ytLive').addEventListener('click',()=>liveAsk(true));
 liveUI();
-function setSpeed(){ET.speed=S.pitch*(ffOn?2.4:1);if(S.eng)S.eng.setSpeed();}
+function setSpeed(){ET.speed=S.pitch*(ffOn?2.4:1);if(S.eng)S.eng.setSpeed();
+  if(S.cart&&S.cart.yt)ytCmd('setPlaybackRate',[Math.round(Math.min(2,Math.max(.25,S.pitch*(ffOn?2:1)))*100)/100]);}
 async function stop(){
   if(isYT()&&S.power){ytCmd('stopVideo');S.playing=false;S.paused=false;status('Stopped.');renderKeys();return;}
   if(S.yt){ytDisconnect();return;}
@@ -1034,8 +1040,8 @@ function keyDown(id){
   else if(id==='ff')ff(true);
   else if(id==='eject')ejectCart();
   else if(id==='rec')toggleRec();
-  else if(id==='auto'){S.auto=!S.auto;S.autoClock=0;status(S.auto?'Auto: programs change every 45 seconds.':'Auto off.');renderKeys();}
-  else if(id==='mute'){S.mute=!S.mute;applyRoute();status(S.mute?'Speakers muted. The scope and meters still show the signal.':'Mute off.');renderKeys();}
+  else if(id==='auto'){S.auto=!S.auto;S.autoClock=0;status(S.auto?(S.cart&&S.cart.yt?'Auto: skips to the next song every 45 seconds.':'Auto: programs change every 45 seconds.'):'Auto off.');renderKeys();}
+  else if(id==='mute'){S.mute=!S.mute;applyRoute();if(S.cart&&S.cart.yt){ytCmd(S.mute?'mute':'unMute');status(S.mute?'Muted.':'Mute off.');}else status(S.mute?'Speakers muted. The scope and meters still show the signal.':'Mute off.');renderKeys();}
   else if(id==='mono'){S.mono=!S.mono;applyRoute();status(S.mono?'Mono: left and right are summed, so the trace is a straight diagonal line.':'Stereo.');renderKeys();}
   else if(id==='rinv'){S.rinv=!S.rinv;applyRoute();status(S.rinv?'Right channel inverted: the trace flips.':'Right channel normal.');renderKeys();}
   else if(id==='mxy')setMode('xy');
