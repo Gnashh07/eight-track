@@ -862,7 +862,7 @@ function labelTex(c){
     g.fillStyle='#1c1b17';g.fillRect(0,0,w,h);
     if(cim){
       g.save();g.beginPath();g.rect(14,14,w-28,h-28);g.clip();
-      const iw=cim.naturalWidth,ih=cim.naturalHeight,sc=Math.max((w-28)/iw,(h-28)/ih);g.drawImage(cim,w/2-iw*sc/2,h/2-ih*sc/2,iw*sc,ih*sc);g.restore();
+      const cr=c.coverCrop&&cim.naturalWidth===480?c.coverCrop:[0,0,cim.naturalWidth,cim.naturalHeight],iw=cr[2],ih=cr[3],sc=Math.max((w-28)/iw,(h-28)/ih);g.drawImage(cim,cr[0],cr[1],cr[2],cr[3],w/2-iw*sc/2,h/2-ih*sc/2,iw*sc,ih*sc);g.restore();
       const sh=g.createLinearGradient(0,h-150,0,h-14);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.78)');g.fillStyle=sh;g.fillRect(14,h-150,w-28,136);
       {const songs=c.programs.flatMap(p=>p.names||[p.name]);
         if(songs.length>1){const n=Math.min(songs.length,9),rh=26,top=58,bh=n*rh+14;
@@ -1240,20 +1240,21 @@ async function ensureLoaded(c){
 }
 /* ---------- albums that play from YouTube: official album playlists, no audio files are hosted here ---------- */
 const YT=[
-['Bismillah','Peter Cat Recording Co.','#7a5f12','OLAK5uy_kWAAE3eBy33owOnR7RHWuJk6WIVg5m8Mo',['Where the Money Flows','Floated By','Soulless Friends','Vishnu <3','Memory Box','Freezing','Heera',"I'm This",'Remain in Me',"Shit I'm Dreaming"]],
-['BETA','Peter Cat Recording Co.','#a8412a','OLAK5uy_kW9AodrL3XqjdTUyBkzqC8yYWL0t3HXcc',['Flowers R. Blooming','People Never Change','Suddenly','Foolmuse','21c','Black and White','Something About You','Seed','I Deny Me','Control Room','Just Another Love Song','Connexion','A Beautiful Life']],
-['Discovery','Daft Punk','#2c5c8f','PLSdoVPM5WnndSQEXRz704yQkKwx76GvPV',['One More Time','Aerodynamic','Digital Love','Harder Better Faster Stronger','Crescendolls','Nightvision','Superheroes','High Life','Something About Us','Voyager','Veridis Quo','Short Circuit','Face to Face']],
-['Human After All','Daft Punk','#8a2f3f','PLSdoVPM5Wnne47ib65gVG206M7qp43us-',['Human After All','The Prime Time of Your Life','Robot Rock','Steam Machine','Make Love','The Brainwasher','On/Off','Television Rules the Nation','Technologic','Emotion']],
-['Random Access Memories','Daft Punk','#5a4a8c','PLSbDLF8wQ3oKcstd9ybCSv2lNm_8NTYkI',['Give Life Back to Music','The Game of Love','Giorgio by Moroder','Within','Instant Crush','Lose Yourself to Dance','Touch','Get Lucky','Beyond','Motherboard','Fragments of Time',"Doin' It Right",'Contact']],
-['Currents','Tame Impala','#5a4a8c','PL81_CtYCym28qkVe3nVMRG7hMR5_Ky3Hf',['Let It Happen','Nangs','The Moment',"Yes I'm Changing",'Eventually','Gossip','The Less I Know the Better','Past Life','Disciples',"'Cause I'm a Man",'Reality in Motion','Love/Paranoia','New Person, Same Old Mistakes']],
-['The Slow Rush','Tame Impala','#1d7566','PLHwvDXmNUa92NlFPooY1P5tfDo4T85ORz',['One More Year','Instant Destiny','Borderline','Posthumous Forgiveness','Breathe Deeper',"Tomorrow's Dust",'On Track','Lost in Yesterday','Is It True','It Might Be Time','Glimmer','One More Hour']],
-['Deadbeat','Tame Impala','#7a5f12','PLxA687tYuMWhPEB3RUyP4aQOWlU86HrZh',['My Old Ways','No Reply','Dracula','Loser','Oblivion',"Not My World",'Piece of Heaven','Obsolete','Ethereal Connection',"See You on Monday",'Afterthought','End of Summer']],
-['Hybrid Theory','Linkin Park','#2c5c8f','PLE6dlt5SQB8r5oagkd_cwA6FlhGLGlxef',['Papercut','One Step Closer','With You','Points of Authority','Crawling','Runaway','By Myself','In the End','A Place for My Head','Forgotten','Cure for the Itch','Pushing Me Away']],
-['Meteora','Linkin Park','#a8412a','PLlqZM4covn1EbvC_6cuERQ59QaMbPkUyE',['Foreword',"Don't Stay",'Somewhere I Belong','Lying from You','Hit the Floor','Easier to Run','Faint','Figure.09','Breaking the Habit','From the Inside',"Nobody's Listening",'Session','Numb']],
-['Living Things','Linkin Park','#1d7566','PLFum7IUqWKUiv6A9UArivDXR5ReKr8IdX',['Lost in the Echo','In My Remains','Burn It Down','Lies Greed Misery',"I'll Be Gone",'Castle of Glass','Victimized','Roads Untraveled','Skin to Bone','Until It Breaks','Tinfoil','Powerless']]
+['Bismillah','Peter Cat Recording Co.','#7a5f12','OLAK5uy_kWAAE3eBy33owOnR7RHWuJk6WIVg5m8Mo','fYNkPydLaLg',['Where the Money Flows','Floated By','Soulless Friends','Vishnu <3','Memory Box','Freezing','Heera',"I'm This",'Remain in Me',"Shit I'm Dreaming"]],
+['BETA','Peter Cat Recording Co.','#a8412a','OLAK5uy_kW9AodrL3XqjdTUyBkzqC8yYWL0t3HXcc','b6r4AP4TKtQ',['Flowers R. Blooming','People Never Change','Suddenly','Foolmuse','21c','Black and White','Something About You','Seed','I Deny Me','Control Room','Just Another Love Song','Connexion','A Beautiful Life']],
+['Discovery','Daft Punk','#2c5c8f','PLSdoVPM5WnndSQEXRz704yQkKwx76GvPV','A2VpR8HahKc',['One More Time','Aerodynamic','Digital Love','Harder Better Faster Stronger','Crescendolls','Nightvision','Superheroes','High Life','Something About Us','Voyager','Veridis Quo','Short Circuit','Face to Face']],
+['Human After All','Daft Punk','#8a2f3f','PLSdoVPM5Wnne47ib65gVG206M7qp43us-','PXYeARRyDWk',['Human After All','The Prime Time of Your Life','Robot Rock','Steam Machine','Make Love','The Brainwasher','On/Off','Television Rules the Nation','Technologic','Emotion']],
+['Random Access Memories','Daft Punk','#5a4a8c','PLSbDLF8wQ3oKcstd9ybCSv2lNm_8NTYkI','IluRBvnYMoY',['Give Life Back to Music','The Game of Love','Giorgio by Moroder','Within','Instant Crush','Lose Yourself to Dance','Touch','Get Lucky','Beyond','Motherboard','Fragments of Time',"Doin' It Right",'Contact']],
+['Currents','Tame Impala','#5a4a8c','PL81_CtYCym28qkVe3nVMRG7hMR5_Ky3Hf','10DJMW3XAZQ',['Let It Happen','Nangs','The Moment',"Yes I'm Changing",'Eventually','Gossip','The Less I Know the Better','Past Life','Disciples',"'Cause I'm a Man",'Reality in Motion','Love/Paranoia','New Person, Same Old Mistakes']],
+['The Slow Rush','Tame Impala','#1d7566','PLHwvDXmNUa92NlFPooY1P5tfDo4T85ORz','bMLq3QQK6a8',['One More Year','Instant Destiny','Borderline','Posthumous Forgiveness','Breathe Deeper',"Tomorrow's Dust",'On Track','Lost in Yesterday','Is It True','It Might Be Time','Glimmer','One More Hour']],
+['Deadbeat','Tame Impala','#7a5f12','PLxA687tYuMWhPEB3RUyP4aQOWlU86HrZh','e1N_fJlJaXY',['My Old Ways','No Reply','Dracula','Loser','Oblivion',"Not My World",'Piece of Heaven','Obsolete','Ethereal Connection',"See You on Monday",'Afterthought','End of Summer']],
+['Hybrid Theory','Linkin Park','#2c5c8f','PLE6dlt5SQB8r5oagkd_cwA6FlhGLGlxef','84J_XmGkX48',['Papercut','One Step Closer','With You','Points of Authority','Crawling','Runaway','By Myself','In the End','A Place for My Head','Forgotten','Cure for the Itch','Pushing Me Away']],
+['Meteora','Linkin Park','#a8412a','PLlqZM4covn1EbvC_6cuERQ59QaMbPkUyE','U6R-twDkrcI',['Foreword',"Don't Stay",'Somewhere I Belong','Lying from You','Hit the Floor','Easier to Run','Faint','Figure.09','Breaking the Habit','From the Inside',"Nobody's Listening",'Session','Numb']],
+['Living Things','Linkin Park','#1d7566','PLFum7IUqWKUiv6A9UArivDXR5ReKr8IdX','runQJVBO1GE',['Lost in the Echo','In My Remains','Burn It Down','Lies Greed Misery',"I'll Be Gone",'Castle of Glass','Victimized','Roads Untraveled','Skin to Bone','Until It Breaks','Tinfoil','Powerless']]
 ];
-YT.forEach((a,k)=>addTape({id:'y'+k,title:a[0],artist:a[1],color:a[2],yt:a[3],
-  programs:groupTracks(a[4].map(n=>({name:n.slice(0,26)}))).map(grp=>({kind:'yt',name:progName(grp),names:grp.map(t=>t.name)}))}));
+YT.forEach((a,k)=>{const c={id:'y'+k,title:a[0],artist:a[1],color:a[2],yt:a[3],coverCrop:[105,45,270,270],
+  programs:groupTracks(a[5].map(n=>({name:n.slice(0,26)}))).map(grp=>({kind:'yt',name:progName(grp),names:grp.map(t=>t.name)}))};
+  addTape(c);setCover(c,'https://i.ytimg.com/vi/'+a[4]+'/hqdefault.jpg');});
 (async()=>{
   await loadHosted();
   const recs=(await dbAll()).sort((a,b)=>a.id<b.id?-1:1);
