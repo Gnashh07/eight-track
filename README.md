@@ -50,3 +50,7 @@ Press "Scope a YouTube video", paste a link and load it. The video plays in YouT
 ## Albums on the shelf
 
 The row also holds tapes for Peter Cat Recording Co., Daft Punk, Tame Impala and Linkin Park. They hold no audio. Each tape loads that album's YouTube playlist in the embedded player. Play, Pause, Stop, Prev and Next on the deck drive the video. Press "Connect the scope" once per visit so the scope can draw it. To add another album, add a row to the `YT` list in `index.html` with its title, artist, colour, YouTube playlist id and song names.
+
+## Live scope in Safari or Firefox
+
+Safari and Firefox cannot share a tab's audio, so there the live scope listens to an audio input. With no setup it uses the microphone (play the song out loud). For clean stereo on a Mac, install the free BlackHole 2ch driver, open Audio MIDI Setup, create a Multi-Output Device with your speakers and BlackHole, and set it as the sound output. The site picks BlackHole automatically when you allow the microphone. On Windows, VB-Cable or "Stereo Mix" works the same way.

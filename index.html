@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="btnrow ytx"><button class="btn" id="ytLoad">Load video</button><button class="btn" id="ytConnect">Real tab audio (computer)</button><button class="btn" id="ytMic">Real audio from the microphone</button><button class="btn" id="ytOff">Disconnect</button></div>
 <button class="btn" id="ytLive" hidden>Turn on the live scope</button>
 <div id="ytFrame" style="width:100%;max-width:560px;aspect-ratio:16/9;background:#f1f2f3;border-radius:10px;overflow:hidden"></div>
-<p class="foot">On a computer in Chrome or Edge, allow the tab audio when asked and the scope draws the real song live. Without it, the scope only follows the song's timing, because a page cannot read the sound inside YouTube's player. The microphone button listens through your mic.</p>
+<p class="foot">On a computer in Chrome or Edge, allow the tab audio when asked and the scope draws the real song live. In Safari or Firefox, allow the microphone, or install a free loopback device such as BlackHole for clean stereo. Without it, the scope only follows the song's timing, because a page cannot read the sound inside YouTube's player. The microphone button listens through your mic.</p>
 <p class="foot" id="ytMsg" role="status"></p>
 </section>
 <section class="maker" id="maker" hidden aria-label="Add an album">
@@ -810,7 +810,12 @@ function ytAttach(stream,label){
   if(S.eng||(S.playing&&!isYT()))stopEngine();
   if(S.recOn)toggleRec();
   ytStream=stream;S.yt=true;
-  ytSrc=ET.ctx.createMediaStreamSource(new MediaStream(at));ytSrc.connect(ET.bus);
+  const src=ET.ctx.createMediaStreamSource(new MediaStream(at)),cc=(at[0].getSettings&&at[0].getSettings().channelCount)||src.channelCount;
+  if(cc>=2){ytSrc=src;src.connect(ET.bus);}
+  else{   // one channel: X is the sound, Y is the same sound 1.5 ms later, which turns it into real loops
+    const m=ET.ctx.createChannelMerger(2),d=ET.ctx.createDelay(.05);d.delayTime.value=.0015;
+    src.channelCount=1;src.channelCountMode='explicit';src.connect(m,0,0);src.connect(d);d.connect(m,0,1);m.connect(ET.bus);ytSrc=m;
+  }
   ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);
   applyLevels();applyRoute();renderKeys();
   at[0].addEventListener('ended',()=>{ytDisconnect();liveUI();});
@@ -819,16 +824,35 @@ function ytAttach(stream,label){
   return true;
 }
 /* computer: real-time scope from the tab's own audio. Asked once, on the first album tape, inside that click. */
-const canLive=(()=>{const md=navigator.mediaDevices,ua=navigator.userAgent;
-  return !!(md&&md.getDisplayMedia)&&!/Mobi|Android|iPhone|iPad/i.test(ua)&&/Chrome\/|Edg\//.test(ua);})();
+/* live scope on a computer. Chrome and Edge: the tab's own audio. Safari and Firefox cannot share tab audio,
+   so they listen to an audio input instead: a loopback device such as BlackHole if one is installed (clean stereo), else the microphone. */
+const liveMode=(()=>{const md=navigator.mediaDevices,ua=navigator.userAgent;
+  if(!md||/Mobi|Android|iPhone|iPad/i.test(ua))return null;
+  if(md.getDisplayMedia&&/Chrome\/|Edg\//.test(ua))return 'tab';
+  return md.getUserMedia?'input':null;})();
+const canLive=!!liveMode;
+const LOOP=/blackhole|loopback|soundflower|vb-?cable|virtual|stereo mix|what u hear/i;
 let liveDeclined=false;
+async function liveInput(){
+  const md=navigator.mediaDevices,c={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
+  let st=await md.getUserMedia({audio:c});
+  try{
+    const devs=(await md.enumerateDevices()).filter(d=>d.kind==='audioinput'),cur=st.getAudioTracks()[0].getSettings().deviceId,lb=devs.find(d=>LOOP.test(d.label));
+    if(lb&&lb.deviceId!==cur){st.getTracks().forEach(t=>t.stop());st=await md.getUserMedia({audio:{...c,deviceId:{exact:lb.deviceId}}});}
+  }catch(_){}
+  return st;
+}
 async function liveAsk(force){
   if(!canLive||ytStream||(liveDeclined&&!force))return;
   ET.initAudio();
   let st;
-  try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include',surfaceSwitching:'exclude'});}
-  catch(e){liveDeclined=true;liveUI();ytMsg('Live scope is off. The scope will follow the song instead.');return;}
-  if(!ytAttach(st,'Live scope')){liveDeclined=true;}
+  try{
+    st=liveMode==='tab'
+      ?await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include',surfaceSwitching:'exclude'})
+      :await liveInput();
+  }catch(e){liveDeclined=true;liveUI();ytMsg('Live scope is off. The scope will follow the song instead.');return;}
+  const lbl=liveMode==='tab'?'Live scope':(LOOP.test((st.getAudioTracks()[0]||{}).label||'')?'Live scope (loopback)':'Live scope (microphone)');
+  if(!ytAttach(st,lbl)){liveDeclined=true;}
   liveUI();
 }
 function liveUI(){const b=$('ytLive');if(!b)return;b.hidden=!canLive;b.textContent=ytStream?'Live scope: on':'Turn on the live scope';b.disabled=!!ytStream;}
