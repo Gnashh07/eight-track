@@ -195,28 +195,7 @@ function engFile(buf){
 const makeEngine=P=>P.kind==='groove'?engGroove(P):P.kind==='lissa'?engLissa(P):engFile(P.buf);
 
 /* ---------- original albums ---------- */
-const ALBUMS=[
-{id:'a1',title:'Phosphor Drift',artist:'Cathode Ray Club',color:'#1d7566',programs:[
- L('Ellipse Garden',{base:110,ratios:[1,1.5,2,1.25],beat:.12,roots:[1,.89]}),
- L('Rosette',{base:82.4,ratios:[1.5,1.25,1.333,1.667],beat:.08,roots:[1,1.125,.75]}),
- L('Trefoil',{base:98,ratios:[2,3,1.5,4],beat:.05,h:[2,.2,3,.15]}),
- L('Slow Spiral',{base:73.4,ratios:[1,1,2,1],beat:.35,h:[2,.1,2,.1],roots:[1,1.2,.9]})]},
-{id:'a2',title:'Night Drive',artist:'Tungsten Saints',color:'#a8412a',programs:[
- G('Highway Lamp',{bpm:104,root:45,bass:'0..0..0.0..2..0.',lead:'4.5.6.4.5.6.8.6.',k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.'}),
- G('Tail Lights',{bpm:92,root:50,scale:DOR,prog:[0,-2,3,-2],bass:'0.0.0...2.2.0...',lead:'7..5..4.....5...',leadLen:3,k:'x.....x...x.....',s:'........x.......',h:'x.x.x.x.x.x.x.x.'}),
- G('Overpass',{bpm:118,root:43,bass:'0.0.0.0.0.0.0.0.',lead:'46464646.5.5.5.5',cut:2400,k:'x...x...x...x...',s:'....x.......x.x.',h:'.x.x.x.x.x.x.x.x'}),
- G('Last Exit',{bpm:76,root:41,scale:MIN,prog:[0,-4,-2,-7],bass:'0.......0.......',lead:'5.....3.4.....2.',leadLen:5,k:'x.......x.......',s:'',h:'..x...x...x...x.'})]},
-{id:'a3',title:'Bench Test',artist:'Probe & Ground',color:'#7a5f12',programs:[
- G('Square Wave Blues',{bpm:112,root:48,scale:PEN,wave:'square',bass:'0.0.2.0.0.0.3.0.',lead:'.4.3.2.1.4.3.2.0',width:1,k:'x..x..x...x..x..',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'}),
- G('Probe Tip',{bpm:130,root:52,scale:PEN,wave:'triangle',bass:'0..0..0..0..0...',lead:'0123432101234321',width:1,cut:3000,k:'x.......x.......',s:'',h:'xxxxxxxxxxxxxxxx'}),
- G('Ground Loop',{bpm:98,root:40,scale:DOR,bass:'0.0.0.00.0.0.0.0',lead:'.......3.......5',width:.9,k:'x..x..x.x..x..x.',s:'....x.......x..x',h:'..x...x...x...x.'}),
- G('Burn In',{bpm:84,root:46,scale:MIN,wave:'sawtooth',bass:'0...............',lead:'4.4.4.4.5.5.5.5.',width:1,cut:900,k:'x...x...x...x...',s:'',h:''})]},
-{id:'a4',title:'Hiss Hymns',artist:'Slow Reel',color:'#5a4a8c',programs:[
- G('Reel One',{bpm:58,root:48,scale:MAJ,prog:[0,5,7,5],wave:'triangle',bass:'0...............',lead:'4.......2.......',leadLen:11,width:.9,cut:1800}),
- G('Reel Two',{bpm:52,root:45,scale:MIN,prog:[0,-4,-2,-5],wave:'sawtooth',bass:'0...............',lead:'2.......4.......',leadLen:12,width:1,cut:700}),
- G('Splice',{bpm:64,root:50,scale:DOR,wave:'triangle',bass:'0.......2.......',lead:'4...5...7...5...',leadLen:5,width:.9,cut:1500}),
- G('Run Out',{bpm:48,root:43,scale:PEN,wave:'sine',bass:'0...............',lead:'3.......1.......',leadLen:14,width:1,cut:900})]}
-];
+const ALBUMS=[];   // the shelf starts empty; album tapes are added below and from albums/albums.json
 function route(mono,rinv){if(!ctx)return;gA.gain.value=mono?.5:1;gB.gain.value=mono?.5:0;gC.gain.value=mono?.5:0;gD.gain.value=(mono?.5:1)*(rinv?-1:1);}
 window.__ET={ALBUMS,makeEngine,tone,noise,kick,route,tapeSlow,tapeSet,
   get bass(){return bass;},get treb(){return treb;},get outG(){return outG;},
