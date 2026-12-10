@@ -54,3 +54,7 @@ The row also holds tapes for Peter Cat Recording Co., Daft Punk, Tame Impala and
 ## Live scope in Safari or Firefox
 
 Safari and Firefox cannot share a tab's audio, so there the live scope listens to an audio input. With no setup it uses the microphone (play the song out loud). For clean stereo on a Mac, install the free BlackHole 2ch driver, open Audio MIDI Setup, create a Multi-Output Device with your speakers and BlackHole, and set it as the sound output. The site picks BlackHole automatically when you allow the microphone. On Windows, VB-Cable or "Stereo Mix" works the same way.
+
+## Five decks
+
+Swipe the deck area, use the arrows by the model name, or tap a deck at the side to switch between five decks: Phosphor ET-8, Aurora RT-80, Meridian HR-9, Heartwood 75 and Quadra QD-858. Each is an original design in the style of a classic 8-track machine (Akai CR-81D, Akai CR-80T, Pioneer H-R100, Wollensak 8075 and Technics RS-858US), with its own matching oscilloscope, meters, display and trace colour. The tape and the music carry over when you switch, every control works on every deck, and the page remembers your last deck.
