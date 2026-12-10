@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A playable 3D eight-track stereo recorder with a walnut case and silver faceplate, stacked on a bench oscilloscope on a white page, with a scrollable row of spinning tape cartridges underneath, cables, headphones and working VU meters. Tap a tape and it lifts, flies to the deck and slides into the slot with a click. Press play and the left and right audio channels draw glowing X-Y patterns on a green phosphor screen. Comes with original synthesized album tapes and lets you press a tape from your own audio files. Also called a vectorscope, Lissajous music player or cassette deck simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=Playball&family=Righteous&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=Playball&family=Righteous&family=Noto+Serif+JP:wght@400;600&text=%E6%B7%B1%E5%A4%9C%E3%81%AE%E8%A6%96%E8%81%B4%E5%AE%A4%E5%A4%9C%E6%98%BC&display=swap" rel="stylesheet">
 <style>
 /* Plan: a blank white page. The deck is one WebGL scene with a scrolling row of tapes under it; ink black and phosphor teal are the only strong colours. */
 :root{color-scheme:light;--bg:#fff;--ink:#121416;--mut:#6c7378;--line:#e4e6e8;--phos:#0f8f6c;--f-d:'Michroma',system-ui,sans-serif;--f-b:'IBM Plex Mono',ui-monospace,monospace}
@@ -21,6 +21,20 @@ body{padding:14px 14px 56px}
 .dname{min-width:250px;text-align:center}.dname b{display:block;font:400 14px/1.3 var(--f-d);letter-spacing:.24em;white-space:pre}
 .dname span{display:block;font-size:11px;color:var(--mut);margin-top:3px}
 .ddots{display:flex;gap:7px;justify-content:center;margin:-2px 0 -6px}.ddots i{width:6px;height:6px;border-radius:50%;background:#d8dbde}.ddots i.on{background:var(--ink)}
+.nbtn{position:absolute;right:52px;top:-4px;width:40px;height:40px;border:1px solid #cfd3d6;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);font:600 17px/1 'Noto Serif JP',serif;padding:0 0 2px}
+.nbtn:hover{border-color:var(--phos);color:var(--phos)}
+.jp{display:none;margin:6px 0 0;font:400 12px/1 'Noto Serif JP',serif;letter-spacing:.42em;color:#b9895a}
+html{transition:background .6s}
+html.night{color-scheme:dark;--bg:#0a0908;--ink:#ece4d6;--mut:#968b7c;--line:#2a2520;--phos:#e2ac62}
+html.night .jp{display:block}
+html.night #stage{background:#0a0908}
+html.night .dar,html.night .btn,html.night .gbtn,html.night .nbtn{background:#14120f;border-color:#3a332b;color:var(--ink)}
+html.night .btn.pri{background:var(--ink);color:#0a0908;border-color:var(--ink)}
+html.night .ddots i{background:#3a332b}html.night .ddots i.on{background:var(--ink)}
+html.night .maker{background:#110f0d}
+html.night .maker input[type=text],html.night .maker input[type=file],html.night .maker input[type=url]{background:#1a1714;border-color:#3a332b;color:var(--ink)}
+html.night #ytFrame{background:#1a1714!important}
+html.night .chip[aria-pressed=true]{box-shadow:0 0 0 2px #0a0908 inset}
 header{text-align:center;position:relative;width:100%}.gbtn{position:absolute;right:2px;top:-4px;width:40px;height:40px;border:1px solid #cfd3d6;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--ink);background:#fff;text-decoration:none}.gbtn svg{width:20px;height:20px}.gbtn:hover{border-color:var(--phos);color:var(--phos)}
 h1{font:400 13px/1.2 var(--f-d);letter-spacing:.2em;margin:0;text-transform:uppercase}
 .sub{color:var(--mut);margin:6px 0 0;font-size:12px}
@@ -55,8 +69,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <div class="wrap">
 <header>
+<button class="nbtn" id="nightBtn" aria-pressed="false" aria-label="Night room" title="Night room">夜</button>
 <a class="gbtn" href="guide.html" aria-label="Open the field guide" title="Field guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5C20 4.7 19.3 4 18.5 4H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 8h2.5M6.5 11h2.5M15 8h2.5M15 11h2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
 <h1>Eight-Track Scope Deck</h1>
+<p class="jp" lang="ja">深夜の視聴室</p>
 <p class="sub">Swipe the decks. Scroll the tapes. Tap one to play.</p>
 </header>
 <div class="dnav" aria-label="Choose a deck"><button class="dar" id="dPrev" aria-label="Previous deck">&#8249;</button><div class="dname" id="dName" aria-live="polite"><b>PHOSPHOR  ET-8</b><span>after the Akai CR-81D, Japan</span></div><button class="dar" id="dNext" aria-label="Next deck">&#8250;</button></div>
@@ -307,7 +323,7 @@ function led(x,y,z){const l=new THREE.Mesh(new THREE.SphereGeometry(.1,12,12),ne
   sb(40,24,-30,30,40,5);sb(30,40,40,10,20,3);sb(60,10,0,50,0,4);sb(40,20,0,-6,40,.6);sb(70,18,0,22,60,2.4);sb(30,30,-45,0,-10,1.2);
   scene.environment=pm.fromScene(es,.03).texture;pm.dispose();
 }
-scene.add(new THREE.HemisphereLight(0xf2eee4,0x4a4742,.55));
+const hemi=new THREE.HemisphereLight(0xf2eee4,0x4a4742,.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,.85);
 sun.position.set(-18,46,32);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-26,right:26,top:34,bottom:-12,near:1,far:130});sun.shadow.bias=-.0006;
@@ -1703,6 +1719,76 @@ YT.forEach((a,k)=>{const c={id:'y'+k,title:a[0],artist:a[1],color:a[2],yt:a[3],c
   const recs=(await dbAll()).sort((a,b)=>a.id<b.id?-1:1);
   for(const rec of recs){try{const c=await buildFromFiles(rec.files,rec);addTape(c);if(rec.cover)setCover(c,URL.createObjectURL(rec.cover));}catch(e){}}
 })();
+
+/* ---------- night room: a late-night listening room, lit by one paper lantern ---------- */
+const NIGHT={on:false};
+const room=new THREE.Group();room.visible=false;scene.add(room);
+const dayEnv=scene.environment;
+const nightEnv=(()=>{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.background=new THREE.Color(0x050403);
+  const sb=(w,h,x,y,z,col,v)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(v),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);};
+  sb(10,10,0,32,6,0xffc98a,3.2);sb(12,16,-34,8,-12,0xf3d2a0,.7);sb(70,10,0,-8,34,0x2a1d12,.5);sb(40,20,30,6,30,0x6d7a92,.12);
+  const t=pm.fromScene(es,.03).texture;pm.dispose();return t;})();
+const seeded=s0=>{let x=s0;return()=>(x=(x*16807)%2147483647)/2147483647;};
+// charred timber slats (yakisugi) on the back wall
+const slatT=ctex(1024,512,(g,w,h)=>{const r=seeded(11);g.fillStyle='#050403';g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=42){const c=18+Math.floor(r()*10);g.fillStyle='rgb('+(c+6)+','+(c)+','+(c-4)+')';g.fillRect(x+4,0,34,h);
+    for(let i=0;i<14;i++){g.fillStyle='rgba(255,220,170,'+(.02+r()*.04)+')';g.fillRect(x+6+r()*28,0,1,h);}
+    g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x+4,0,2,h);}}).t;
+slatT.wrapS=slatT.wrapT=THREE.RepeatWrapping;slatT.repeat.set(6,1);
+const wallM=stdM({map:slatT,roughness:.82,metalness:0,envMapIntensity:.25});
+{const w=new THREE.Mesh(new THREE.PlaneGeometry(150,70),wallM);w.position.set(0,14,-9.5);w.receiveShadow=true;room.add(w);}
+// a shoji screen glowing from the room beyond
+const shojiT=ctex(512,768,(g,w,h)=>{
+  const gr=g.createRadialGradient(w*.55,h*.45,30,w*.5,h*.5,h*.62);gr.addColorStop(0,'#ffe5b8');gr.addColorStop(1,'#c99556');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const r=seeded(5);for(let i=0;i<900;i++){g.fillStyle='rgba(120,80,40,'+(r()*.05)+')';g.fillRect(r()*w,r()*h,1+r()*3,1);}
+  g.strokeStyle='#1c130b';g.lineWidth=7;for(let i=1;i<3;i++){g.beginPath();g.moveTo(w*i/3,0);g.lineTo(w*i/3,h);g.stroke();}
+  for(let i=1;i<6;i++){g.beginPath();g.moveTo(0,h*i/6);g.lineTo(w,h*i/6);g.stroke();}
+  g.lineWidth=26;g.strokeRect(13,13,w-26,h-26);});
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(9,13.5),new THREE.MeshBasicMaterial({map:shojiT.t,color:0x8a8a8a}));m.position.set(-24,11,-9.4);room.add(m);}
+// a hanging scroll with an ink circle (ensō) and a red seal
+const scrollT=ctex(256,768,(g,w,h)=>{
+  g.fillStyle='#1b2130';g.fillRect(0,0,w,h);g.fillStyle='#c4a464';g.fillRect(0,96,w,3);g.fillRect(0,h-99,w,3);
+  const p=g.createLinearGradient(0,0,0,h);p.addColorStop(0,'#eadfc6');p.addColorStop(1,'#dccfb2');g.fillStyle=p;g.fillRect(22,110,w-44,h-220);
+  const cx=w/2,cy=h*.42,R=78,r=seeded(3);g.lineCap='round';
+  for(let k=0;k<26;k++){g.strokeStyle='rgba(18,16,14,'+(.25+r()*.3)+')';g.lineWidth=3+r()*9;const a0=-1.15+r()*.15,a1=a0+Math.PI*1.82-r()*.25,j=(r()-.5)*5;
+    g.beginPath();g.arc(cx+j,cy+(r()-.5)*5,R+(r()-.5)*7,a0,a1);g.stroke();}
+  g.fillStyle='#a9301f';g.fillRect(cx+26,h*.7,24,24);g.fillStyle='rgba(255,220,200,.35)';g.fillRect(cx+31,h*.7+5,14,3);g.fillRect(cx+31,h*.7+12,14,3);});
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(3.6,10.8),new THREE.MeshBasicMaterial({map:scrollT.t,color:0x5c5c5c}));m.position.set(23.5,11,-9.4);room.add(m);
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,4.4,12),stdM({color:0x1a120b,roughness:.5}));rod.rotation.z=Math.PI/2;rod.position.set(23.5,5.55,-9.2);room.add(rod);}
+// the low table the machines stand on, in dark stained wood
+const tableM=stdM({map:woodT,color:0x4a3a2d,roughness:.5,metalness:0,envMapIntensity:.45});
+{const t=new THREE.Mesh(new THREE.BoxGeometry(170,1.4,13.5),tableM);t.position.set(0,-.7,-1.6);t.receiveShadow=true;room.add(t);
+ const e=new THREE.Mesh(new THREE.BoxGeometry(170,.06,.06),stdM({color:0x8a6a44,metalness:.6,roughness:.35}));e.position.set(0,-.02,5.15);room.add(e);}
+// the paper lantern, its cord and the cone of light
+const washiT=ctex(512,256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f4b468');gr.addColorStop(.5,'#ffe2b2');gr.addColorStop(1,'#f6c27a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const r=seeded(9);for(let i=0;i<700;i++){g.fillStyle='rgba(150,90,40,'+(r()*.06)+')';g.fillRect(r()*w,r()*h,1+r()*4,1);}
+  g.fillStyle='rgba(110,64,26,.35)';for(let y=10;y<h;y+=30)g.fillRect(0,y,w,2);});
+const lantern=new THREE.Group();lantern.position.set(0,18.6,1.8);room.add(lantern);
+{lantern.add(new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.0,2.8,48,1,true),new THREE.MeshBasicMaterial({map:washiT.t,side:THREE.DoubleSide})));
+ const ringM=stdM({color:0x22170f,roughness:.5});for(const y of[-1.4,1.4]){const r=new THREE.Mesh(new THREE.CylinderGeometry(2.06,2.06,.16,48),ringM);r.position.y=y;lantern.add(r);}
+ const bot=new THREE.Mesh(new THREE.CircleGeometry(1.95,48),new THREE.MeshBasicMaterial({color:0xfff0d0}));bot.rotation.x=Math.PI/2;bot.position.y=-1.33;lantern.add(bot);
+ const cord=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,30,8),stdM({color:0x111111,roughness:.8}));cord.position.y=16.4;lantern.add(cord);}
+const coneT=ctex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,214,160,.9)');gr.addColorStop(.6,'rgba(255,200,140,.18)');gr.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+{const c=new THREE.Mesh(new THREE.ConeGeometry(12,17.6,64,1,true),new THREE.MeshBasicMaterial({map:coneT.t,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ c.position.set(0,17.25-8.8,1.8);room.add(c);}
+const spot=new THREE.SpotLight(0xffc690,1.9,0,.62,1);spot.position.set(0,18.4,6.5);spot.target.position.set(0,6,.5);
+spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0008;spot.shadow.camera.near=2;spot.shadow.camera.far=60;
+spot.visible=false;scene.add(spot,spot.target);
+const frontFill=new THREE.DirectionalLight(0xffcf9a,.3);frontFill.position.set(0,9,40);frontFill.visible=false;scene.add(frontFill);   // a soft warm wash on the faces
+const shelfLight=new THREE.SpotLight(0xffd4a0,.9,0,.5,.9);shelfLight.position.set(0,10,26);shelfLight.target.position.set(0,-3.6,6);shelfLight.visible=false;scene.add(shelfLight,shelfLight.target);
+function setNight(on,save){
+  NIGHT.on=on;document.documentElement.classList.toggle('night',on);
+  room.visible=spot.visible=shelfLight.visible=frontFill.visible=on;sun.visible=!on;
+  hemi.intensity=on?.13:.55;hemi.color.set(on?0x8e98ad:0xf2eee4);hemi.groundColor.set(on?0x1c140d:0x4a4742);
+  scene.environment=on?nightEnv:dayEnv;scene.background.set(on?0x0a0908:0xffffff);
+  glowB.material.blending=on?THREE.AdditiveBlending:THREE.NormalBlending;glowB.material.needsUpdate=true;
+  TGT.y=on?5.1:4.2;
+  const b=$('nightBtn');b.textContent=on?'昼':'夜';b.setAttribute('aria-pressed',String(on));b.title=b.ariaLabel=on?'Day room':'Night room';
+  if(save){try{localStorage.setItem('et-night',on?'1':'0');}catch(_){}}
+}
+$('nightBtn').addEventListener('click',()=>setNight(!NIGHT.on,true));
+try{if(localStorage.getItem('et-night')==='1')setNight(true,false);}catch(_){}
 
 /* ---------- deck arrows ---------- */
 $('dPrev').addEventListener('click',()=>goDeck(-1));$('dNext').addEventListener('click',()=>goDeck(1));
