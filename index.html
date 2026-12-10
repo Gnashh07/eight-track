@@ -60,8 +60,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="maker" id="ytbox" hidden aria-label="YouTube player">
 <label class="ytx">YouTube link<input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"></label>
 <div class="btnrow ytx"><button class="btn" id="ytLoad">Load video</button><button class="btn" id="ytConnect">Real tab audio (computer)</button><button class="btn" id="ytMic">Real audio from the microphone</button><button class="btn" id="ytOff">Disconnect</button></div>
+<button class="btn" id="ytLive" hidden>Turn on the live scope</button>
 <div id="ytFrame" style="width:100%;max-width:560px;aspect-ratio:16/9;background:#f1f2f3;border-radius:10px;overflow:hidden"></div>
-<p class="foot">Press play in the video and the scope starts moving. For YouTube songs the scope is a simulation that follows the song's timing and beat. It is not the song's real waveform, because browsers do not let a page read YouTube's audio. On a computer in Chrome or Edge you can switch to the real audio with Real tab audio: choose This Tab and tick Share tab audio. The microphone button listens through your mic.</p>
+<p class="foot">On a computer in Chrome or Edge, allow the tab audio when asked and the scope draws the real song live. Without it, the scope only follows the song's timing, because a page cannot read the sound inside YouTube's player. The microphone button listens through your mic.</p>
 <p class="foot" id="ytMsg" role="status"></p>
 </section>
 <section class="maker" id="maker" hidden aria-label="Add an album">
@@ -673,7 +674,7 @@ function skipSong(dir){
 function power(){
   S.power=!S.power;ET.initAudio();
   if(S.power){status(S.cart?'Power on.':'Power on. Pick a tape from the shelf.');if(S.cart)setTimeout(play,200);}
-  else{if(S.recOn)toggleRec();ytDisconnect(true);if(isYT())ytCmd('pauseVideo');stopEngine();S.playing=false;S.paused=false;S.token++;S.eng=null;status('Power is off.');}
+  else{if(S.recOn)toggleRec();if(!ytStream)ytDisconnect(true);if(isYT())ytCmd('pauseVideo');stopEngine();S.playing=false;S.paused=false;S.token++;S.eng=null;status('Power is off.');}
   renderKeys();
 }
 function ff(on){
@@ -796,10 +797,25 @@ function ytAttach(stream,label){
   ytSrc=ET.ctx.createMediaStreamSource(new MediaStream(at));ytSrc.connect(ET.bus);
   ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);
   applyLevels();applyRoute();renderKeys();
-  at[0].addEventListener('ended',()=>ytDisconnect());
-  ytMsg(label+' connected. The scope is drawing it live.');
+  at[0].addEventListener('ended',()=>{ytDisconnect();liveUI();});
+  ytMsg(label+' connected. The scope is drawing the real audio.');
+  liveUI();
   return true;
 }
+/* computer: real-time scope from the tab's own audio. Asked once, on the first album tape, inside that click. */
+const canLive=(()=>{const md=navigator.mediaDevices,ua=navigator.userAgent;
+  return !!(md&&md.getDisplayMedia)&&!/Mobi|Android|iPhone|iPad/i.test(ua)&&/Chrome\/|Edg\//.test(ua);})();
+let liveDeclined=false;
+async function liveAsk(force){
+  if(!canLive||ytStream||(liveDeclined&&!force))return;
+  ET.initAudio();
+  let st;
+  try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include',surfaceSwitching:'exclude'});}
+  catch(e){liveDeclined=true;liveUI();ytMsg('Live scope is off. The scope will follow the song instead.');return;}
+  if(!ytAttach(st,'Live scope')){liveDeclined=true;}
+  liveUI();
+}
+function liveUI(){const b=$('ytLive');if(!b)return;b.hidden=!canLive;b.textContent=ytStream?'Live scope: on':'Turn on the live scope';b.disabled=!!ytStream;}
 async function ytConnect(){
   if(!S.power){ytMsg('Switch the deck on first.');return;}
   const md=navigator.mediaDevices;
@@ -825,7 +841,9 @@ $('ytLoad').addEventListener('click',ytLoad);
 $('ytUrl').addEventListener('keydown',e=>{if(e.key==='Enter')ytLoad();});
 $('ytConnect').addEventListener('click',ytConnect);
 $('ytMic').addEventListener('click',ytMic);
-$('ytOff').addEventListener('click',()=>ytDisconnect());
+$('ytOff').addEventListener('click',()=>{ytDisconnect();liveUI();});
+$('ytLive').addEventListener('click',()=>liveAsk(true));
+liveUI();
 function setSpeed(){ET.speed=S.pitch*(ffOn?2.4:1);if(S.eng)S.eng.setSpeed();}
 async function stop(){
   if(isYT()&&S.power){ytCmd('stopVideo');S.playing=false;S.paused=false;status('Stopped.');renderKeys();return;}
@@ -929,6 +947,7 @@ async function flyOut(r){
 }
 async function pickCart(r){
   if(S.busy||r.state!=='shelf')return;
+  if(r.c.yt)liveAsk();
   S.busy=true;ET.initAudio();
   if(S.rec){const old=S.rec;await haltTape(550);deckUnload();S.rec=null;status('Ejecting...');await flyOut(old);}
   status('Loading '+r.c.title+'...');
