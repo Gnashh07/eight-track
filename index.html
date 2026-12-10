@@ -220,7 +220,9 @@ const wrap=$('stage'),cvs=$('gl');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true});}
 catch(e){wrap.innerHTML='<p class="nogl">This page needs WebGL, which this browser has turned off.</p>';return;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+/* render above screen resolution (supersampling) so labels and edges stay crisp, within a pixel budget */
+function pixelRatio(w,h){const d=window.devicePixelRatio||1;let pr=Math.min(3,Math.max(2,d*1.25));while(pr>1&&w*h*pr*pr>9e6)pr-=.25;return pr;}
+renderer.setPixelRatio(pixelRatio(innerWidth,innerHeight*.9));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xffffff);
 const cam=new THREE.PerspectiveCamera(13,.625,.1,400);
@@ -235,8 +237,8 @@ function updateCam(){
   cam.lookAt(TGT);
 }
 function resize(){
-  const w=wrap.clientWidth,h=Math.round(clamp(Math.min(innerHeight*.9,w*1.3),480,1100));
-  renderer.setSize(w,h,false);cvs.style.height=h+'px';cam.aspect=w/h;
+  const w=wrap.clientWidth,h=Math.round(clamp(Math.min(innerHeight*.94,w*1.3),480,1300));
+  renderer.setPixelRatio(pixelRatio(w,h));renderer.setSize(w,h,false);cvs.style.height=h+'px';cam.aspect=w/h;
   const k=2*Math.tan(cam.fov*Math.PI/360),r=Math.max(25.6/k,20.4/(k*cam.aspect));
   CV.r=CV.tr=CV0.r=r;cam.updateProjectionMatrix();
 }
@@ -463,8 +465,8 @@ function drawKey(g,w,h,label,on,style){
     g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);
     g.fillStyle='rgba(120,170,200,.16)';g.fillRect(0,h-6,w,6);
   }else{g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,w,3);}
-  const t=label.toUpperCase();let fs=Math.round(h*.25);g.font='600 '+fs+'px '+FB;
-  while(g.measureText(t).width>w*.82&&fs>10){fs-=2;g.font='600 '+fs+'px '+FB;}
+  const t=label.toUpperCase();let fs=Math.round(h*.34);g.font='600 '+fs+'px '+FB;
+  while(g.measureText(t).width>w*.86&&fs>10){fs-=2;g.font='600 '+fs+'px '+FB;}
   g.fillStyle=tc;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.6);
   g.beginPath();g.arc(w/2,h*.2,Math.max(5,h*.06),0,7);g.fillStyle=on?'#ffb43a':(style==='dark'?'#6a675c':'#6b6860');
   if(on){g.shadowColor='#ffb43a';g.shadowBlur=14;}g.fill();g.shadowBlur=0;
@@ -511,7 +513,9 @@ const SLOTW={x:SLOT.x,y:SLOT.y+BASE};
 /* ---------- the tape row under the deck: tapes stand upright, side by side ---------- */
 const SP=6.7,SY=-3.7,SZ=6.0;                      // spacing, centre height, depth of the row
 const strip={pos:SP,vel:0,drag:false,snap:true,goto:null};
-const stripHome=r=>{const dx=r.idx*SP-strip.pos;return{x:dx,y:SY+Math.sin(performance.now()/900+r.idx*1.7)*.1,z:SZ-Math.min(2.2,Math.abs(dx)*.12)};};
+const stripLoop=()=>carts.length>=8,stripLen=()=>carts.length*SP;
+const stripWrap=v=>{if(!stripLoop())return v;const L=stripLen();return ((v+L/2)%L+L)%L-L/2;};
+const stripHome=r=>{const dx=stripWrap(r.idx*SP-strip.pos);return{x:dx,y:SY+Math.sin(performance.now()/900+r.idx*1.7)*.1,z:SZ-Math.min(2.2,Math.abs(dx)*.12)};};
 function spineTex(c){
   return ctex(440,95,(g,w,h)=>{
     const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,c.color);gr.addColorStop(1,'#0c0c0c');
@@ -1095,15 +1099,20 @@ cvs.addEventListener('wheel',e=>{
 /* ---------- the tape row: scroll, spin, settle ---------- */
 function updateStrip(dt){
   const N=carts.length,maxP=Math.max(0,(N-1)*SP),ease=k=>1-Math.exp(-dt*k);
+  const loop=stripLoop(),L=stripLen();
   if(strip.goto!=null&&!strip.drag){
-    const t=clamp(strip.goto*SP,0,maxP);strip.pos+=(t-strip.pos)*ease(4.5);strip.vel*=.8;
+    const t=loop?strip.pos+stripWrap(strip.goto*SP-strip.pos):clamp(strip.goto*SP,0,maxP);   // the loop takes the short way round
+    strip.pos+=(t-strip.pos)*ease(4.5);strip.vel*=.8;
     if(Math.abs(t-strip.pos)<.03)strip.goto=null;
   }else if(!strip.drag){
     strip.pos+=strip.vel*dt;strip.vel*=Math.exp(-dt*3.2);
-    if(strip.pos<0)strip.pos+=(0-strip.pos)*ease(9),strip.vel*=.5;
-    if(strip.pos>maxP)strip.pos+=(maxP-strip.pos)*ease(9),strip.vel*=.5;
-    if(Math.abs(strip.vel)<1.1){const t=clamp(Math.round(strip.pos/SP)*SP,0,maxP);strip.pos+=(t-strip.pos)*ease(5);}
+    if(!loop){
+      if(strip.pos<0)strip.pos+=(0-strip.pos)*ease(9),strip.vel*=.5;
+      if(strip.pos>maxP)strip.pos+=(maxP-strip.pos)*ease(9),strip.vel*=.5;
+    }
+    if(Math.abs(strip.vel)<1.1){const t=loop?Math.round(strip.pos/SP)*SP:clamp(Math.round(strip.pos/SP)*SP,0,maxP);strip.pos+=(t-strip.pos)*ease(5);}
   }else strip.vel*=Math.exp(-dt*6);
+  if(loop&&!strip.drag&&strip.goto==null&&(strip.pos<0||strip.pos>=L))strip.pos=((strip.pos%L)+L)%L;   // keep the number small; the tapes do not move
   const sv=strip.vel,still=Math.abs(sv)<1.6&&!strip.drag&&strip.goto==null;
   for(const r of carts){
     if(r.state!=='shelf')continue;
