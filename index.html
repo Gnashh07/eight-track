@@ -922,8 +922,10 @@ function bncPlug(x,y,z,par){
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.5,14),M.rubber);b.rotation.x=Math.PI/2;b.position.set(x,y,z+.5);(par||scene).add(b);
 }
 const cablesG=new THREE.Group();scene.add(cablesG);
+const SHOW_CABLES=false;   // wires removed; set to true to bring the patch leads back
 function buildCables(L){   // the patch leads follow each deck's sockets
   for(const o of[...cablesG.children]){cablesG.remove(o);if(o.geometry&&o.geometry.type==='TubeGeometry')o.geometry.dispose();}
+  if(!SHOW_CABLES)return;
   const jz=SF+.36,fl=.13,D=L.deck,W=Math.max(L.scope.w,D.x1-D.x0)/2;
   L.scope.ch.forEach((p,i)=>{
     const jx=p[0],jy=p[1]+BASE,sd=jx>=-.5?1:-1,E=sd*(W+.35+i*.22),top=D.y1-.7;
@@ -939,22 +941,13 @@ function buildCables(L){   // the patch leads follow each deck's sockets
 buildCables(LAYOUTS[0]);
 {
   const fl=.13;
-  { // power plug on the end of the mains cord, lying on the floor
-    const pl=new THREE.Group();
-    const body=new THREE.Mesh(new THREE.BoxGeometry(1.0,.55,1.2),M.rubber);body.position.set(0,.14,.55);body.castShadow=true;pl.add(body);
-    const relief=new THREE.Mesh(new THREE.CylinderGeometry(.2,.13,.5,12),M.rubber);relief.rotation.x=Math.PI/2;relief.position.set(0,.13,-.05);pl.add(relief);
-    for(const s of[-1,1]){const pr=new THREE.Mesh(new THREE.BoxGeometry(.1,.34,.8),M.chrome);pr.position.set(s*.22,.14,1.55);pr.castShadow=true;pl.add(pr);}
-    pl.position.set(-21,.14,10);
-    pl.lookAt(-21-5/9.43,.14,10+8/9.43); // face along the last cable segment
-    scene.add(pl);
-  }
   const hp=new THREE.Group();
   const band=new THREE.Mesh(new THREE.TorusGeometry(1.25,.1,10,36,Math.PI),M.cap);band.castShadow=true;hp.add(band);
   for(const s of[-1,1]){
     const cup=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.4,24),M.cap);cup.rotation.z=Math.PI/2;cup.position.set(s*1.25,0,0);cup.castShadow=true;hp.add(cup);
     const pad=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.12,24),M.rubber);pad.rotation.z=Math.PI/2;pad.position.set(s*1.02,0,0);hp.add(pad);
   }
-  hp.scale.setScalar(.62);hp.position.set(-8.4,.62,8.2);hp.rotation.y=.12;scene.add(hp);
+  hp.scale.setScalar(.62);hp.position.set(-8.4,.62,8.2);hp.rotation.y=.12;if(SHOW_CABLES)scene.add(hp);   // the headphones go with their lead
 }
 
 /* ---------- sound effects ---------- */
