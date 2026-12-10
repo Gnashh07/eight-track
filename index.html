@@ -611,9 +611,10 @@ async function haltTape(ms){   // the tape slows down with a falling pitch, then
   if(S.playing&&ET.ctx&&!S.slowing){S.slowing=true;ET.tapeSlow(-2400,ms/3200);await wait(ms);S.slowing=false;}
   stopEngine();clearTimeout(resetT);resetT=setTimeout(()=>ET.tapeSet&&ET.ctx&&ET.tapeSet(0),500);
 }
-function stopEngine(){ytDisconnect(true);if(S.eng)S.eng.stop();S.playing=false;if(ET.ctx)ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);}
+function stopEngine(){if(S.eng)S.eng.stop();S.playing=false;if(ET.ctx)ET.hissG.gain.setTargetAtTime(0,ET.ctx.currentTime,.05);}
 function play(){
   if(!S.power||!S.cart)return;
+  if(isYT()){ytCmd('playVideo');S.playing=true;S.paused=false;status(S.yt?'Playing from YouTube.':'Playing. Press Connect the scope to draw it.');renderKeys();return;}
   ytDisconnect(true);
   ET.initAudio();applyLevels();applyRoute();setSpeed();
   const P=S.cart.programs[S.prog];
@@ -626,16 +627,19 @@ function play(){
 }
 async function pause(){
   if(!S.power||!S.cart||S.slowing)return;
+  if(isYT()){if(S.playing){ytCmd('pauseVideo');S.playing=false;S.paused=true;status('Paused.');}else{play();return;}renderKeys();return;}
   if(S.playing){const tok=S.token;await haltTape(380);if(tok!==S.token)return;S.paused=true;status('Paused.');}else if(S.paused){play();return;}
   renderKeys();
 }
 function deckLoaded(c){
   S.cart=c;S.prog=0;S.eng=null;S.tape=0;S.autoClock=0;S.paused=false;
+  if(c.yt){S.playing=false;ytEmbed({l:c.yt});ytMsg('Tape in: '+c.title+'. Press play in the video, then Connect the scope to draw it.');renderKeys();return;}
   if(S.power){status('Tape in. Playing.');setTimeout(play,200);}else status('Tape in. Press Power to play.');
   renderKeys();
 }
 function deckUnload(){
   if(S.recOn)toggleRec();
+  if(isYT()){const f=document.querySelector('#ytFrame iframe');if(f)f.remove();S.playing=false;}
   stopEngine();S.eng=null;S.paused=false;S.token++;S.cart=null;renderKeys();
 }
 function goProgram(n,startAt){
@@ -647,11 +651,13 @@ function goProgram(n,startAt){
 }
 function nextProgram(){
   if(!S.power||!S.cart){status(S.power?'Insert a tape first.':'Power is off.');return;}
+  if(isYT()){ytCmd('nextVideo');sfx.chunk();status('Next song.');return;}
   goProgram((S.prog+1)%S.cart.programs.length,0);
 }
 /* songs: a program holds one or more songs end to end; Prev / Next song move between them, and across programs at the ends */
 const trackIdx=(P,p)=>{let i=0;for(let k=0;k<P.tracks.length;k++)if(P.tracks[k].start<=p+.05)i=k;return i;};
 function songMsg(){
+  if(isYT())return S.cart.title+' on YouTube';
   const ps=S.cart.programs,P=ps[S.prog],cnt=p=>p.tracks?p.tracks.length:(p.names?p.names.length:1);
   let before=0,total=0;ps.forEach((p,i)=>{if(i<S.prog)before+=cnt(p);total+=cnt(p);});
   let i=0;if(P.tracks&&S.eng&&S.eng.at)i=trackIdx(P,S.eng.at());
@@ -659,6 +665,7 @@ function songMsg(){
 }
 function skipSong(dir){
   if(!S.power||!S.cart){status(S.power?'Insert a tape first.':'Power is off.');return;}
+  if(isYT()){ytCmd(dir>0?'nextVideo':'previousVideo');sfx.tick();status(dir>0?'Next song.':'Previous song.');return;}
   const ps=S.cart.programs,P=ps[S.prog];
   if(P.tracks&&P.tracks.length&&P.buf){
     if(!S.eng)S.eng=ET.makeEngine(P);
@@ -675,7 +682,7 @@ function skipSong(dir){
 function power(){
   S.power=!S.power;ET.initAudio();
   if(S.power){status(S.cart?'Power on.':'Power on. Pick a tape from the shelf.');if(S.cart)setTimeout(play,200);}
-  else{if(S.recOn)toggleRec();stopEngine();S.paused=false;S.token++;S.eng=null;status('Power is off.');}
+  else{if(S.recOn)toggleRec();ytDisconnect(true);if(isYT())ytCmd('pauseVideo');stopEngine();S.playing=false;S.paused=false;S.token++;S.eng=null;status('Power is off.');}
   renderKeys();
 }
 function ff(on){
@@ -718,16 +725,21 @@ function ytId(u){
   }catch(_){}
   return null;
 }
+function ytEmbed(id){
+  const f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+(id.v||'videoseries')+'?playsinline=1&rel=0&enablejsapi=1'+(location.protocol.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'')+(id.l?'&list='+encodeURIComponent(id.l):'');
+  f.title='YouTube video';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+  f.style.cssText='width:100%;height:100%;border:0';
+  const box=$('ytFrame');box.textContent='';box.appendChild(f);$('ytbox').hidden=false;
+}
 function ytLoad(){
   const id=ytId($('ytUrl').value);
   if(!id||(!id.v&&!id.l)){ytMsg('That does not look like a YouTube link.');return;}
-  const f=document.createElement('iframe');
-  f.src='https://www.youtube-nocookie.com/embed/'+(id.v||'videoseries')+'?playsinline=1&rel=0'+(id.l?'&list='+encodeURIComponent(id.l):'');
-  f.title='YouTube video';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
-  f.style.cssText='width:100%;height:100%;border:0';
-  const box=$('ytFrame');box.textContent='';box.appendChild(f);
+  ytEmbed(id);
   ytMsg('Video loaded. Press play in the video, then Connect the scope.');
 }
+function ytCmd(fn){const f=document.querySelector('#ytFrame iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*');}
+const isYT=()=>!!(S.cart&&S.cart.yt);
 function ytDisconnect(quiet){
   if(ytSrc){try{ytSrc.disconnect();}catch(_){}ytSrc=null;}
   if(ytStream){ytStream.getTracks().forEach(t=>t.stop());ytStream=null;}
@@ -737,7 +749,7 @@ function ytAttach(stream,label){
   const at=stream.getAudioTracks();
   if(!at.length){stream.getTracks().forEach(t=>t.stop());ytMsg('No audio was shared. Choose This Tab and tick Share tab audio.');return false;}
   ytDisconnect(true);
-  if(S.playing||S.eng)stopEngine();
+  if(S.eng||(S.playing&&!isYT()))stopEngine();
   if(S.recOn)toggleRec();
   ytStream=stream;S.yt=true;
   ytSrc=ET.ctx.createMediaStreamSource(new MediaStream(at));ytSrc.connect(ET.bus);
@@ -775,6 +787,7 @@ $('ytMic').addEventListener('click',ytMic);
 $('ytOff').addEventListener('click',()=>ytDisconnect());
 function setSpeed(){ET.speed=S.pitch*(ffOn?2.4:1);if(S.eng)S.eng.setSpeed();}
 async function stop(){
+  if(isYT()&&S.power){ytCmd('stopVideo');S.playing=false;S.paused=false;status('Stopped.');renderKeys();return;}
   if(S.yt){ytDisconnect();return;}
   if(!S.power||!S.cart){status(S.power?'Pick a tape first.':'Power is off.');return;}
   if(S.slowing)return;
@@ -1162,6 +1175,22 @@ async function ensureLoaded(c){
   }
   return true;
 }
+/* ---------- albums that play from YouTube: official album playlists, no audio files are hosted here ---------- */
+const YT=[
+['Bismillah','Peter Cat Recording Co.','#7a5f12','OLAK5uy_kWAAE3eBy33owOnR7RHWuJk6WIVg5m8Mo',['Where the Money Flows','Floated By','Soulless Friends','Vishnu <3','Memory Box','Freezing','Heera',"I'm This",'Remain in Me',"Shit I'm Dreaming"]],
+['BETA','Peter Cat Recording Co.','#a8412a','OLAK5uy_kW9AodrL3XqjdTUyBkzqC8yYWL0t3HXcc',['Flowers R. Blooming','People Never Change','Suddenly','Foolmuse','21c','Black and White','Something About You','Seed','I Deny Me','Control Room','Just Another Love Song','Connexion','A Beautiful Life']],
+['Discovery','Daft Punk','#2c5c8f','PLSdoVPM5WnndSQEXRz704yQkKwx76GvPV',['One More Time','Aerodynamic','Digital Love','Harder Better Faster Stronger','Crescendolls','Nightvision','Superheroes','High Life','Something About Us','Voyager','Veridis Quo','Short Circuit','Face to Face']],
+['Human After All','Daft Punk','#8a2f3f','PLSdoVPM5Wnne47ib65gVG206M7qp43us-',['Human After All','The Prime Time of Your Life','Robot Rock','Steam Machine','Make Love','The Brainwasher','On/Off','Television Rules the Nation','Technologic','Emotion']],
+['Random Access Memories','Daft Punk','#5a4a8c','PLSbDLF8wQ3oKcstd9ybCSv2lNm_8NTYkI',['Give Life Back to Music','The Game of Love','Giorgio by Moroder','Within','Instant Crush','Lose Yourself to Dance','Touch','Get Lucky','Beyond','Motherboard','Fragments of Time',"Doin' It Right",'Contact']],
+['Currents','Tame Impala','#5a4a8c','PL81_CtYCym28qkVe3nVMRG7hMR5_Ky3Hf',['Let It Happen','Nangs','The Moment',"Yes I'm Changing",'Eventually','Gossip','The Less I Know the Better','Past Life','Disciples',"'Cause I'm a Man",'Reality in Motion','Love/Paranoia','New Person, Same Old Mistakes']],
+['The Slow Rush','Tame Impala','#1d7566','PLHwvDXmNUa92NlFPooY1P5tfDo4T85ORz',['One More Year','Instant Destiny','Borderline','Posthumous Forgiveness','Breathe Deeper',"Tomorrow's Dust",'On Track','Lost in Yesterday','Is It True','It Might Be Time','Glimmer','One More Hour']],
+['Deadbeat','Tame Impala','#7a5f12','PLxA687tYuMWhPEB3RUyP4aQOWlU86HrZh',['My Old Ways','No Reply','Dracula','Loser','Oblivion',"Not My World",'Piece of Heaven','Obsolete','Ethereal Connection',"See You on Monday",'Afterthought','End of Summer']],
+['Hybrid Theory','Linkin Park','#2c5c8f','PLE6dlt5SQB8r5oagkd_cwA6FlhGLGlxef',['Papercut','One Step Closer','With You','Points of Authority','Crawling','Runaway','By Myself','In the End','A Place for My Head','Forgotten','Cure for the Itch','Pushing Me Away']],
+['Meteora','Linkin Park','#a8412a','PLlqZM4covn1EbvC_6cuERQ59QaMbPkUyE',['Foreword',"Don't Stay",'Somewhere I Belong','Lying from You','Hit the Floor','Easier to Run','Faint','Figure.09','Breaking the Habit','From the Inside',"Nobody's Listening",'Session','Numb']],
+['Living Things','Linkin Park','#1d7566','PLFum7IUqWKUiv6A9UArivDXR5ReKr8IdX',['Lost in the Echo','In My Remains','Burn It Down','Lies Greed Misery',"I'll Be Gone",'Castle of Glass','Victimized','Roads Untraveled','Skin to Bone','Until It Breaks','Tinfoil','Powerless']]
+];
+YT.forEach((a,k)=>addTape({id:'y'+k,title:a[0],artist:a[1],color:a[2],yt:a[3],
+  programs:groupTracks(a[4].map(n=>({name:n.slice(0,26)}))).map(grp=>({kind:'yt',name:progName(grp),names:grp.map(t=>t.name)}))}));
 (async()=>{
   await loadHosted();
   const recs=(await dbAll()).sort((a,b)=>a.id<b.id?-1:1);

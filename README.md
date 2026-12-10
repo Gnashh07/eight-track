@@ -46,3 +46,7 @@ Add an optional `"cover": "my-album/cover.jpg"` line to an album in `albums/albu
 ## Scope a YouTube video
 
 Press "Scope a YouTube video", paste a link and load it. The video plays in YouTube's own embedded player, so no music files are hosted here. After you press play in the video, press "Connect the scope", choose This Tab and tick Share tab audio. The scope and meters then draw the song live from the shared tab audio. This works in Chrome and Edge on a computer. The audio stays in the browser and is not saved. "Use microphone instead" listens through the mic, which also works on phones.
+
+## Albums on the shelf
+
+The row also holds tapes for Peter Cat Recording Co., Daft Punk, Tame Impala and Linkin Park. They hold no audio. Each tape loads that album's YouTube playlist in the embedded player. Play, Pause, Stop, Prev and Next on the deck drive the video. Press "Connect the scope" once per visit so the scope can draw it. To add another album, add a row to the `YT` list in `index.html` with its title, artist, colour, YouTube playlist id and song names.
